@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import * as TheaterService from "./theater.service";
+import createHttpError from "http-errors";
 
 
 export const createTheater = async (req : Request, res: Response, next: NextFunction) => {
@@ -20,8 +21,12 @@ export const getTheaters = async (req : Request, res: Response, next: NextFuncti
         const { state } = req.query;
         let theaters;
 
+        if (state !== undefined && typeof state !== "string") {
+            return next(createHttpError(400, "State must be a single string"));
+        }
+
         if(state){
-            theaters = await TheaterService.getTheaterByState(state as string);
+            theaters = await TheaterService.getTheaterByState(state);
         }else{
             theaters = await TheaterService.getAllTheaters();
         }

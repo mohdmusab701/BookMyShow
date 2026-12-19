@@ -23,12 +23,24 @@ export const isValidEmail = (email: string): boolean => {
   return emailRegex.test(email);
 };
 
-export const generateSeatLayout = (): IShow["seatLayout"] => {
+export const escapeRegExp = (value: string): string =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+export const generateSeatLayout = (
+  prices: Record<string, number> | Map<string, number> = {}
+): IShow["seatLayout"] => {
+  const priceFor = (type: string, fallback: number) => {
+    const price = prices instanceof Map ? prices.get(type) : prices[type];
+    return typeof price === "number" && Number.isFinite(price) && price >= 0
+      ? price
+      : fallback;
+  };
+
   return [
     {
       row: "E",
       type: "PREMIUM",
-      price: 510,
+      price: priceFor("PREMIUM", 510),
       seats: Array.from({ length: 10 }, (_, i) => ({
         number: i + 1,
         status: "AVAILABLE",
@@ -37,7 +49,7 @@ export const generateSeatLayout = (): IShow["seatLayout"] => {
     {
       row: "D",
       type: "EXECUTIVE",
-      price: 290,
+      price: priceFor("EXECUTIVE", 290),
       seats: Array.from({ length: 20 }, (_, i) => ({
         number: i + 1,
         status: "AVAILABLE",
@@ -46,7 +58,7 @@ export const generateSeatLayout = (): IShow["seatLayout"] => {
     {
       row: "C",
       type: "EXECUTIVE",
-      price: 290,
+      price: priceFor("EXECUTIVE", 290),
       seats: Array.from({ length: 20 }, (_, i) => ({
         number: i + 1,
         status: "AVAILABLE",
@@ -55,7 +67,7 @@ export const generateSeatLayout = (): IShow["seatLayout"] => {
     {
       row: "B",
       type: "EXECUTIVE",
-      price: 290,
+      price: priceFor("EXECUTIVE", 290),
       seats: Array.from({ length: 20 }, (_, i) => ({
         number: i + 1,
         status: "AVAILABLE",
@@ -64,7 +76,7 @@ export const generateSeatLayout = (): IShow["seatLayout"] => {
     {
       row: "A",
       type: "NORMAL",
-      price: 180,
+      price: priceFor("NORMAL", 180),
       seats: Array.from({ length: 20 }, (_, i) => ({
         number: i + 1,
         status: "AVAILABLE",

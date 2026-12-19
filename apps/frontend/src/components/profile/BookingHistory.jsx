@@ -6,15 +6,13 @@ import dayjs from "dayjs";
 
 const BookingHistory = () => {
 
-  const { data, isError } = useQuery({
+  const { data, isError, isLoading } = useQuery({
     queryKey: ["bookings"],
     queryFn: async () => {
       return await getUserBookings()
     },
     placeholderData: keepPreviousData
   })
-
-  console.log(data?.data.bookings)
 
   if(isError){
     return (
@@ -25,15 +23,28 @@ const BookingHistory = () => {
     )
   }
 
+  if (isLoading) {
+    return <p className="px-6 py-6 text-gray-500">Loading your bookings...</p>;
+  }
+
+  const bookings = data?.data?.bookings || [];
+  if (bookings.length === 0) {
+    return (
+      <div className="px-6 rounded-md">
+        <h3 className="text-xl font-semibold mb-4">Your Bookings</h3>
+        <p className="text-gray-500">You have not booked any tickets yet.</p>
+      </div>
+    );
+  }
+
   return (
     <>
       <div className="px-6 rounded-md">
         <h3 className="text-xl font-semibold mb-4">Your Bookings</h3>
 
-        {data?.data?.bookings?.map((booking) => (
-          <>
+        {bookings.map((booking) => (
+          <React.Fragment key={booking._id}>
             <div
-              key={booking._id}
               className="bg-white p-5 rounded-md mb-2 overflow-hidden"
             >
               <div className="flex items-start gap-10">
@@ -81,7 +92,7 @@ const BookingHistory = () => {
                 </div>
             </div>
 
-          </>
+          </React.Fragment>
         ))}
       </div>
     </>

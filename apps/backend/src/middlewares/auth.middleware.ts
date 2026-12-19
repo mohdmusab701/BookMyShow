@@ -2,7 +2,6 @@ import { Request, Response, NextFunction } from "express";
 import createHttpError from "http-errors";
 import * as TokenService from "../modules/auth/token.service";
 import * as UserService from "../modules/user/user.service";
-import { JwtPayload } from "jsonwebtoken";
 
 
 // Extend express Request interface to include user property
@@ -14,31 +13,37 @@ declare global {
     }
 }
 
-interface TokenPayload extends JwtPayload{
-    id: string;
-}
-
 export const isVerifiedUser = async (req: Request, res: Response, next: NextFunction) => {
+    const { accessToken } = req.cookies || {};
+    if (!accessToken) {
+        return next(createHttpError(401, "Access token is missing"));
+    }
+
+    let decodedToken: ReturnType<typeof TokenService.verifyAccessToken>;
     try {
+        decodedToken = TokenService.verifyAccessToken(accessToken);
+    } catch {
+        return next(createHttpError(401, "Invalid or expired token"));
+    }
 
-        const { accessToken } = req.cookies;
+    if (
+        typeof decodedToken !== "object" ||
+        decodedToken === null ||
+        typeof decodedToken._id !== "string"
+    ) {
+        return next(createHttpError(401, "Invalid or expired token"));
+    }
 
-        if(!accessToken){
-            return next(createHttpError(401, "Access token is missing"));
-        }
-
-        const decodedToken = await TokenService.verifyAccessToken(accessToken) as TokenPayload;
+    try {
         const user = await UserService.getUserById(decodedToken._id);
-
         if (!user) {
-            return next(createHttpError(404, "User not found"));
+            return next(createHttpError(401, "User not found"));
         }
 
         req.user = user;
         next();
-
     } catch (error) {
-        return next(createHttpError(401, "Invalid or expired token"));
+        next(error);
     }
 }
 

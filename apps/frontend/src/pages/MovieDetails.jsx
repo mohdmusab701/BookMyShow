@@ -1,8 +1,9 @@
+import { useState } from "react";
 import TheaterTimings from "../components/movies/TheaterTimings";
-import { filters } from "../utils/constants";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { getMovieById } from "../apis/index";
 import { useParams } from "react-router-dom";
+import toast from "react-hot-toast";
 
 // const movie = {
 //   id: 4,
@@ -22,14 +23,45 @@ import { useParams } from "react-router-dom";
 const MovieDetails = () => {
 
   const { id } = useParams();
+  const [selectedFormat, setSelectedFormat] = useState("All formats");
 
-  const { data: movie } = useQuery({
+  const { data: movie, isLoading, isError } = useQuery({
     queryKey : ["movie", id],
     queryFn : async () => await getMovieById(id),
     placeholderData : keepPreviousData
   })
 
-  console.log(movie);
+  const handleShare = async () => {
+    const shareData = {
+      title: movie?.data?.movie?.title || "BookMyScreen",
+      url: window.location.href,
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(shareData.url);
+        toast.success("Movie link copied");
+      } else {
+        toast.error("Sharing is not supported in this browser");
+      }
+    } catch (error) {
+      if (error?.name !== "AbortError") {
+        toast.error("Could not share this movie");
+      }
+    }
+  };
+
+  if (isLoading) {
+    return <p className="py-12 text-center text-gray-500">Loading movie details...</p>;
+  }
+  if (isError || !movie?.data?.movie) {
+    return (
+      <p role="alert" className="py-12 text-center text-red-600">
+        Could not load this movie. Please try again.
+      </p>
+    );
+  }
   
   return (
     <>
@@ -65,9 +97,6 @@ const MovieDetails = () => {
                   ★ {movie?.data.movie.rating}
                 </span>
                 <span className="text-gray-300">{movie?.data.movie.votes} Votes</span>
-                <button className="cursor-pointer bg-[#2f2f2f] ml-6 px-4 py-2 rounded-md  hove:bg-[#4a4a4a]">
-                  Rate now
-                </button>
               </div>
             </div>
 
@@ -93,8 +122,10 @@ const MovieDetails = () => {
             </div>
           </div>
           {/* Share Button */}
-          <div className="absolute top-0 right-0 cursor-pointer">
+          <div className="absolute top-0 right-0">
             <button
+              type="button"
+              onClick={handleShare}
               className="cursor-pointer bg-[#3a3a3a] px-4 py-2 rounded
             text-sm flex items-center gap-2"
             >
@@ -112,11 +143,14 @@ const MovieDetails = () => {
       <div className="max-w-7xl mx-auto mt-8">
         {/* Filters */}
         <div className="flex flex-wrap items-center gap-2 mb-2">
-          {filters.map((filter, i) => (
+          {["All formats", "2D", "3D", "IMAX", "PVR PXL"].map((filter) => (
             <button
+              type="button"
+              aria-pressed={selectedFormat === filter}
+              onClick={() => setSelectedFormat(filter)}
               className="border border-gray-300 px-5 py-1 rounded-lg
                     cursor-pointer text-sm hover:bg-gray-100"
-              key={i}
+                    key={filter}
             >
               {filter}
             </button>
@@ -142,7 +176,7 @@ const MovieDetails = () => {
         </div>
 
         {/* Theatres and Timings */}
-          <TheaterTimings movieId={id} />
+          <TheaterTimings movieId={id} formatFilter={selectedFormat} />
       </div>
     </>
   );

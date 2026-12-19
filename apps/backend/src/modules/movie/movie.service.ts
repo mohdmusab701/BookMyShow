@@ -1,5 +1,7 @@
 import { IMovie } from "./movie.interface";
 import { MovieModel } from "./movie.model";
+import { Types } from "mongoose";
+import createHttpError from "http-errors";
 
 
 // 1. createMovie
@@ -12,7 +14,15 @@ export const getAllMovies = async () => {
 }
 // 3. getMovieById
 export const getMovieById = async (id: string) => {
-    return await MovieModel.findById(id);
+    if (!Types.ObjectId.isValid(id)) {
+        throw createHttpError(400, "Invalid movie");
+    }
+
+    const movie = await MovieModel.findById(id);
+    if (!movie) {
+        throw createHttpError(404, "Movie not found");
+    }
+    return movie;
 }
 // 4. getTopMovieByVotes
 export const getTopMovieByVotes = async (limit: number) => {

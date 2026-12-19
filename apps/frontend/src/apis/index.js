@@ -1,5 +1,21 @@
 import { axiosWrapper } from "./axiosWrapper";
 
+let csrfToken;
+
+axiosWrapper.interceptors.request.use((config) => {
+  if (csrfToken && ["post", "put", "patch", "delete"].includes(config.method?.toLowerCase())) {
+    config.headers.set("X-CSRF-Token", csrfToken);
+  }
+  return config;
+});
+
+axiosWrapper.interceptors.response.use((response) => {
+  if (response.data?.csrfToken) {
+    csrfToken = response.data.csrfToken;
+  }
+  return response;
+});
+
 // List all the endpoints;
 export const getRecommendedMovies = () =>
   axiosWrapper.get("/movies/recommended");
@@ -14,6 +30,8 @@ export const getShowsByMovieAndLocation = (movieId, state, date) =>
     },
   });
 export const getShowById = (data) => axiosWrapper.get(`/shows/${data}`);
+export const getAllTheaters = () => axiosWrapper.get("/theaters");
+export const getCsrfToken = () => axiosWrapper.get("/auth/csrf-token");
 
 // Authentication APIS
 export const sendOTP = (data) => axiosWrapper.post("/auth/send-otp", data);
@@ -40,22 +58,21 @@ axiosWrapper.interceptors.response.use(
   },
   async (error) => {
     const originalRequest = error.config;
-    console.log(originalRequest);
     if (
       error.response &&
       error.response.status === 401 &&
       originalRequest &&
       !originalRequest._isRetry &&
-      !originalRequest.url.includes("/auth/refresh-token")
+      !originalRequest.url?.includes("/auth/refresh-token")
     ) {
       originalRequest._isRetry = true;
 
       try {
-        await axiosWrapper.get("/auth/refresh-token");
+        await axiosWrapper.post("/auth/refresh-token");
 
         return axiosWrapper.request(originalRequest);
       } catch (error) {
-        console.log("Error while refreshing the token", error);
+        return Promise.reject(error);
       }
     }
 

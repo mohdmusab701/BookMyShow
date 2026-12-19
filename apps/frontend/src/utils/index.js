@@ -15,12 +15,6 @@ export const formatedTodayDate = () => {
   return formattedDate;
 };
 
-export const seatTypePrices = {
-  PREMIUM: 510,
-  EXECUTIVE: 290,
-  NORMAL: 180,
-};
-
 export const getSeatType = (seatId) => {
   const row = seatId?.charAt(0);
   if (row === "E") return "PREMIUM";
@@ -41,13 +35,26 @@ export const groupSeatsByType = (seats) => {
   return Object.entries(grouped).map(([type, seats]) => ({ type, seats }));
 };
 
-export const calculateTotalPrice = (seats) => {
+export const calculateTotalPrice = (seats, seatLayout = []) => {
+  let valid = Array.isArray(seatLayout);
   const base = seats.reduce((acc, seatId) => {
-    const type = getSeatType(seatId);
-    const price = seatTypePrices[type] || 0;
-    return acc + price;
+    const match = /^([A-Z])([1-9]\d*)$/.exec(seatId);
+    const row = match && seatLayout.find((seatRow) => seatRow.row === match[1]);
+    const seat = row?.seats.find((item) => item.number === Number(match[2]));
+
+    if (
+      !seat ||
+      seat.status !== "AVAILABLE" ||
+      !Number.isFinite(row.price) ||
+      row.price < 0
+    ) {
+      valid = false;
+      return acc;
+    }
+
+    return acc + row.price;
   }, 0);
   const tax = +(base * 0.05).toFixed(2); // 5% tax
   const total = +(base + tax).toFixed(2);
-  return { base, tax, total };
+  return { base, tax, total, valid };
 };

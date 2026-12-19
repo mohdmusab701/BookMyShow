@@ -20,7 +20,9 @@ const normalizeRedisUrl = (value?: string) => {
 
     url = url.replace(/^REDIS_URL\s*=/i, "").trim();
 
-    if (
+    if (url.startsWith("%22") && url.endsWith("%22")) {
+        url = url.slice(3, -3).trim();
+    } else if (
         (url.startsWith('"') && url.endsWith('"')) ||
         (url.startsWith("'") && url.endsWith("'"))
     ) {
@@ -36,6 +38,22 @@ const normalizeRedisUrl = (value?: string) => {
 };
 
 const redisUrl = normalizeRedisUrl(process.env.REDIS_URL);
+if (redisUrl) {
+    let parsedRedisUrl: URL;
+    try {
+        parsedRedisUrl = new URL(redisUrl);
+    } catch {
+        throw new Error("REDIS_URL must be a valid redis:// or rediss:// URL");
+    }
+
+    if (
+        (parsedRedisUrl.protocol !== "redis:" && parsedRedisUrl.protocol !== "rediss:") ||
+        !parsedRedisUrl.hostname
+    ) {
+        throw new Error("REDIS_URL must be a valid redis:// or rediss:// URL");
+    }
+}
+
 const missingEnvironmentVariables = requiredEnvironmentVariables.filter(
     (name) => !process.env[name]?.trim()
 );

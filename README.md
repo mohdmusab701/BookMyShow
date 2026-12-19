@@ -9,6 +9,8 @@ Built with **React, Vite, Node.js, Express, TypeScript, MongoDB, Redis, Socket.I
 ## ✨ Features
 
 - 🎥 **Movie Discovery** – Browse available movies and explore their details.
+- 🔎 **Search & Filters** – Search titles and filter by language or show format.
+- 📍 **Location Selection** – Choose a theatre state/location, with a default when geolocation is unavailable.
 - 🏢 **Theatre & Show Management** – Explore theatres, showtimes, and available screenings.
 - 💺 **Real-Time Seat Reservation** – Reserve seats with Redis-backed temporary seat locking.
 - ⚡ **Live Seat Updates** – Socket.IO integration for real-time seat availability updates.
@@ -53,7 +55,8 @@ BookMyScreen/
 │       └── Dockerfile
 │
 ├── docs/
-│   └── mongodb-replica-set-notes.txt
+│   ├── mongodb-replica-set-notes.txt
+│   └── BookMyScreen_Project_Summary.pdf
 │
 ├── docker-compose.yml
 ├── docker-compose.local.yml
@@ -285,9 +288,24 @@ After deployment, update `FRONTEND_URL` in Render with the exact Vercel frontend
 
 **Note:** Vite environment variables are embedded during the build process. Redeploy the frontend whenever you change them.
 
+The frontend requests a CSRF token from the backend when it starts and includes it with protected requests. Keep the frontend origin listed in Render's `FRONTEND_URL`; do not use a wildcard.
+
 ---
 
 ## 🧪 Testing Checklist
+
+Run the automated checks from the corresponding app directories:
+
+```powershell
+Set-Location apps\backend
+npm test
+
+Set-Location ..\frontend
+npm run lint
+npm run build
+```
+
+`npm test` builds the backend and runs focused Node.js tests for Redis URL normalization, seat pricing, location-filter escaping, and CSRF enforcement.
 
 Before considering the deployment ready, verify:
 
@@ -309,6 +327,9 @@ Before considering the deployment ready, verify:
 Before accepting real payments:
 
 - Never commit `.env` files or expose private credentials.
+- OTP sends and verification attempts are rate-limited using Redis; keep the Redis service available.
+- Cookie-authenticated write requests require a CSRF token. The frontend obtains this automatically from the API.
+- Allow only the deployed frontend origin in `FRONTEND_URL`; Socket.IO connections use the same origin allowlist.
 - Use HTTPS for frontend and backend communication.
 - Keep MongoDB credentials and Redis credentials private.
 - Configure MongoDB backups and restricted network access.

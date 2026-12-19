@@ -1,7 +1,6 @@
 import React, { useEffect } from "react";
 import { tabs } from "../utils/constants";
 import { IoIosLogOut, IoMdAdd } from "react-icons/io";
-import { FiEdit } from "react-icons/fi";
 import BookingHistory from "../components/profile/BookingHistory";
 import { useAuth } from "../context/AuthContext";
 import { useParams } from "react-router-dom";
@@ -20,7 +19,6 @@ const Profile = () => {
   const { user, logoutRequest } = useAuth();
 
   const handleLogout = () => {
-    console.log("click")
     logoutRequest();
   }
 
@@ -56,9 +54,9 @@ const Profile = () => {
                 </div>
                 <div className="mt-2">
                   <h2 className="text-2xl font-bold">Hi, {user?.name}</h2>
-                  <small onClick={handleLogout} className="underline cursor-pointer">
+                  <button type="button" onClick={handleLogout} className="underline cursor-pointer">
                     <IoIosLogOut size={20} className="inline" /> Logout
-                  </small>
+                  </button>
                 </div>
               </div>
 
@@ -73,7 +71,6 @@ const Profile = () => {
                       Verified
                     </span>
                   </div>
-                  <FiEdit className="text-pink-500 cursor-pointer" />
                 </div>
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-normal">Mobile Number</p>
@@ -83,7 +80,6 @@ const Profile = () => {
                       Verified
                     </span>
                   </div>
-                  <FiEdit className="text-pink-500 cursor-pointer" />
                 </div>
               </div>
 

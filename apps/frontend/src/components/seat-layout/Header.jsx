@@ -1,6 +1,6 @@
 import React from "react";
 import mainLogo from "../../assets/main-icon.png";
-import { Navigate, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import { FaUser } from "react-icons/fa";
@@ -11,19 +11,15 @@ dayjs.extend(customParseFormat);
 const Header = ({ showData, type }) => {
   const navigate = useNavigate();
   const { auth, user, toggleModal } = useAuth();
-  console.log(showData)
   return (
     <>
       <div className="border-b border-gray-200 shadow-sm bg-white">
         {/* Top Bar */}
         <div className="flex items-center justify-between py-4 px-6">
           {/* Logo */}
-          <img
-            onClick={() => navigate("/")}
-            src={mainLogo}
-            alt="bookMyScreen"
-            className="h-6 md:h-8 object-contain cursor-pointer"
-          />
+          <button type="button" onClick={() => navigate("/")} aria-label="BookMyScreen home">
+            <img src={mainLogo} alt="BookMyScreen" className="h-6 md:h-8 object-contain" />
+          </button>
 
           {type === "checkout" ? (
             <div>
@@ -87,15 +83,15 @@ const Header = ({ showData, type }) => {
                 </p>
               </div>
 
-              <button
-                className={`border cursor-pointer rounded-[14px] px-8 py-3 text-sm border-black font-medium bg-gray-200
+              <div
+                className={`border rounded-[14px] px-8 py-3 text-sm border-black font-medium bg-gray-200
             `}
               >
                 {showData?.startTime}
                 <p className="text-[10px] text-gray-500 -mt-1">
                   {showData?.audioType.toUpperCase()}
                 </p>
-              </button>
+              </div>
             </div>
           </div>
           <hr className="my-2 border-gray-300 max-w-7xl mx-auto" />

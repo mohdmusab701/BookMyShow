@@ -85,17 +85,22 @@ const SeatLayout = () => {
     socket.on("seat-locked", onSeatLocked);
     socket.on("seat-unlocked", onSeatUnlocked);
     socket.emit("join-show", { showId });
+    const refreshInterval = window.setInterval(() => {
+      if (socket.connected) {
+        socket.emit("join-show", { showId });
+      }
+    }, 30000);
 
     return () => {
+      window.clearInterval(refreshInterval);
       socket.off("locked-seats-initials", onInitialLocks);
       socket.off("seat-locked", onSeatLocked);
       socket.off("seat-unlocked", onSeatUnlocked);
+      socket.emit("leave-show", { showId });
     };
 
   },[setSelectedSeats, showId])
 
-
-  console.log("lockedseats: ", lockedSeats);
 
 
   /* Socket.io Code ends */

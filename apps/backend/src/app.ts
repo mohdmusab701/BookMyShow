@@ -7,6 +7,10 @@ import { config } from "./config/config";
 
 const app = express();
 
+if (config.nodeEnv === "production") {
+  app.set("trust proxy", 1);
+}
+
 app.use(
   cors({
     credentials: true,

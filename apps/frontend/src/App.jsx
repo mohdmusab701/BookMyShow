@@ -1,16 +1,18 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Outlet, Route, Routes, useMatch } from "react-router-dom";
 import Header from "./components/shared/Header";
 import Footer from "./components/shared/Footer";
-import Home from "./pages/Home";
-import Movies from "./pages/Movies";
-import MovieDetails from "./pages/MovieDetails";
-import Profile from "./pages/Profile";
-import SeatLayout from "./pages/SeatLayout";
-import Checkout from "./pages/Checkout";
 import { Toaster } from "react-hot-toast";
 import { useLoadUser } from "./hooks/useLoadUser";
 import FullScreenLoader from "./components/shared/FullScreenLoader";
 import { useAuth } from "./context/AuthContext";
+
+const Home = lazy(() => import("./pages/Home"));
+const Movies = lazy(() => import("./pages/Movies"));
+const MovieDetails = lazy(() => import("./pages/MovieDetails"));
+const Profile = lazy(() => import("./pages/Profile"));
+const SeatLayout = lazy(() => import("./pages/SeatLayout"));
+const Checkout = lazy(() => import("./pages/Checkout"));
 
 
 const PrivateRoute = () => {
@@ -47,18 +49,18 @@ function  App() {
       <div className="flex flex-col min-h-screen">
         {!isSeatLayoutPage && !isCheckoutPage && <Header />}
         <main className="flex-grow">
-          <Routes>
-            {/* Define your routes here */}
-            <Route path="/" element={<Home />} />
-            <Route path="/movies" element={<Movies />} />
-            <Route path="/movies/:state/:movieName/:id/ticket" element={<MovieDetails />} />
-            <Route element={<PrivateRoute />}>
-              <Route path="/movies/:movieId/:movieName/:state/theater/:theaterId/show/:showId/seat-layout" element={<SeatLayout />} />
-              <Route path="/profile/:id/:tab" element={<Profile />} />
-              <Route path="/shows/:showId/:state/checkout" element={<Checkout />} />
+          <Suspense fallback={<FullScreenLoader />}>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/movies" element={<Movies />} />
+              <Route path="/movies/:state/:movieName/:id/ticket" element={<MovieDetails />} />
+              <Route element={<PrivateRoute />}>
+                <Route path="/movies/:movieId/:movieName/:state/theater/:theaterId/show/:showId/seat-layout" element={<SeatLayout />} />
+                <Route path="/profile/:id/:tab" element={<Profile />} />
+                <Route path="/shows/:showId/:state/checkout" element={<Checkout />} />
               </Route>
-            {/* Add more routes as needed */}
-          </Routes>
+            </Routes>
+          </Suspense>
         </main>
         {!isSeatLayoutPage && !isCheckoutPage && <Footer />}
       </div>

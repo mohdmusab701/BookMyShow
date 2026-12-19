@@ -10,4 +10,6 @@ const theaterSchema = new mongoose.Schema<IThreater>({
     state: { type: String, required: true },
 }, { timestamps: true });
 
+theaterSchema.index({ state: 1, city: 1 });
+
 export const TheaterModel = mongoose.model<IThreater>("Theater", theaterSchema);

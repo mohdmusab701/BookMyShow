@@ -83,7 +83,16 @@ export const verifyPayement = async (paymentData: IVerifyPayment, userId: string
         key_id: config.razorpayKey,
         key_secret: config.razorpaySecret,
      });
-     const order = await razorpay.orders.fetch(razorpay_order_id);
-     return order.notes?.userId === userId;
+     const [order, payment] = await Promise.all([
+        razorpay.orders.fetch(razorpay_order_id),
+        razorpay.payments.fetch(razorpay_payment_id),
+     ]);
+     return (
+        order.notes?.userId === userId &&
+        payment.order_id === razorpay_order_id &&
+        payment.status === "captured" &&
+        payment.currency === "INR" &&
+        payment.amount === order.amount
+     );
 
 }

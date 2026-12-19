@@ -44,7 +44,7 @@ export const AuthProvider = ({ children }) => {
 
 
     const toggleModal = () => {
-        setShowModal(!showModal)
+        setShowModal((current) => !current)
         if(step !== 1){
             setStep(1);
         }
@@ -53,14 +53,12 @@ export const AuthProvider = ({ children }) => {
     const sendOtpRequest = async ({email, onNext}) => {
         sendOtpRequestMutation.mutate(email, {
             onSuccess : (res) => {
-                console.log(res.data);
                 setAuthData(res.data);
                 toast.success("OTP sent to your email");
-                onNext();
+                onNext?.();
             },
             onError : (err) => {
-                console.log(err);
-                toast.error(err?.response?.error?.message || "Something went wrong");
+                toast.error(err?.response?.data?.message || "Could not send the verification code");
             }
         })
         
@@ -83,8 +81,7 @@ export const AuthProvider = ({ children }) => {
                 }
             },
             onError : (err) => {
-                console.log(err);
-                toast.error(err?.response?.error?.message || "Something went wrong");
+                toast.error(err?.response?.data?.message || "Could not verify the code");
             }
         })
     }
@@ -96,29 +93,25 @@ export const AuthProvider = ({ children }) => {
 
         activateUserMutation.mutate(reqData, {
             onSuccess : (res) => {
-                console.log(res);
                 setUser(res.data);
                 setStep(1);
                 toggleModal();
             },
             onError : (err) => {
-                console.log(err);
-                toast.error(err?.response?.error?.message || "Something went wrong");
+                toast.error(err?.response?.data?.message || "Could not save your account details");
             }
         })
     };
 
     const logoutRequest = () => {
         logOutMutation.mutate(null, {
-            onSuccess: (data) => {
-            console.log(data);
+            onSuccess: () => {
             setAuth(false);
             setUser(null);
             window.location.href = "/" 
         },
             onError: (error) => {
-            console.log(error);
-            toast.error(error?.response?.error?.message || "Something went wrong");
+            toast.error(error?.response?.data?.message || "Could not log out");
         },
         })
     }

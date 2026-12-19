@@ -1,4 +1,5 @@
 import { TheaterModel } from "./theater.model";
+import { escapeRegExp } from "../../utils";
 
 // 1. CreateTheater
 
@@ -17,5 +18,7 @@ export const getTheaterById = async (id: string): Promise<IThreater | null> => {
 }
 // 4. GetTheaterByState
 export const getTheaterByState = async (state: string): Promise<IThreater[]> => {
-    return await TheaterModel.find({state: { $regex: state, $options: "i" }});
+    return await TheaterModel.find({
+        state: { $regex: escapeRegExp(state), $options: "i" },
+    });
 } 

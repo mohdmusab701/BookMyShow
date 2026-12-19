@@ -31,7 +31,14 @@ const SignInModel = () => {
           className="bg-gradient-to-r from-gray-800 to-[#f74565] text-white px-6
             py-8 h-[300px] relative items-center flex flex-col justify-center "
         >
-          <IoClose onClick={() => toggleModal()} className="absolute top-4 right-4 text-4xl cursor-pointer" />
+          <button
+            type="button"
+            onClick={toggleModal}
+            aria-label="Close sign-in"
+            className="absolute top-4 right-4"
+          >
+            <IoClose className="text-4xl" />
+          </button>
           <img
             src={mainWhiteLogo}
             alt="bookMyScreen"

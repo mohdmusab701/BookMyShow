@@ -1,9 +1,9 @@
 import React from 'react'
 import { useLocation } from '../../context/LocationContext';
 import { useNavigate } from 'react-router-dom';
+import fallbackPoster from '../../assets/bookMyScreen.png'
 
 const MovieCard = ({movie}) => {
-  console.log(movie);
   const navigate = useNavigate();
   const { location } = useLocation();
   
@@ -15,13 +15,21 @@ const MovieCard = ({movie}) => {
   }
 
   return (
-    <div onClick={() =>handleNavigate(movie)} className='w-40 md:w-52 cursor-pointer'>
-        <img src={movie.posterUrl} alt={movie.title} className='rounded-lg shadow-md' />
+    <button type="button" onClick={() =>handleNavigate(movie)} className='w-40 md:w-52 text-left'>
+        <img
+          src={movie.posterUrl}
+          alt={movie.title}
+          onError={(event) => {
+            event.currentTarget.onerror = null;
+            event.currentTarget.src = fallbackPoster;
+          }}
+          className='rounded-lg shadow-md'
+        />
         <p className='mt-2 font-medium'>{movie.title}</p>
         <p className='text-xs text-gray-500'>{movie.rating} | {movie.votes}</p>
         <p className='text-sm text-gray-600'>{movie.age}</p>
         <p className='text-sm text-gray-500 truncate'>{movie.languages.join(" | ")}</p>
-    </div>
+    </button>
   )
 }
 

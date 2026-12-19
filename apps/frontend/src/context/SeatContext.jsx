@@ -7,9 +7,10 @@ export const SeatContextProvider = ({ children }) => {
 
     const [shows, setShows] = useState(null);
     const [selectedSeats, setSelectedSeats] = useState([]);
+    const [lockExpiresAt, setLockExpiresAt] = useState(null);
 
     return (
-        <SeatContext.Provider value={{ shows, setShows, selectedSeats, setSelectedSeats }}>
+        <SeatContext.Provider value={{ shows, setShows, selectedSeats, setSelectedSeats, lockExpiresAt, setLockExpiresAt }}>
             {children}
         </SeatContext.Provider>
     );

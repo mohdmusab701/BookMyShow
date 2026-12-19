@@ -15,5 +15,8 @@ const movieSchema = new mongoose.Schema<IMovie>({
   format: { type: [String], default: ["2D"] },
 }, { timestamps: true });
 
+movieSchema.index({ releaseDate: -1 });
+movieSchema.index({ votes: -1 });
+
 export const MovieModel = mongoose.model<IMovie>("Movie", movieSchema);
 

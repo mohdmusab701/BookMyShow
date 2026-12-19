@@ -6,7 +6,7 @@ import { useLocation } from "../../context/LocationContext";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 
-const TheaterTimings = ({movieId}) => {
+const TheaterTimings = ({movieId, formatFilter = "All formats"}) => {
   const navigate = useNavigate();
   const { location } = useLocation();
   const { auth, toggleModal } = useAuth();
@@ -25,7 +25,17 @@ const TheaterTimings = ({movieId}) => {
     select : (res) => res.data
   })
 
-  console.log(showData);
+  const visibleShows = (showData || [])
+    .map((group) => ({
+      ...group,
+      theater: {
+        ...group.theater,
+        shows: group.theater.shows.filter(
+          (show) => formatFilter === "All formats" || show.format === formatFilter
+        ),
+      },
+    }))
+    .filter((group) => group.theater.shows.length > 0);
 
   if (isLoading) {
     return <p className="py-6 text-center text-gray-500">Loading showtimes...</p>;
@@ -64,13 +74,13 @@ const TheaterTimings = ({movieId}) => {
       {/* Theater */}
       <div className="space-y-8 px-4 mb-10">
         {
-          showData?.length === 0 && (
+          visibleShows.length === 0 && (
             <div className="text-center text-gray-500">
-              No shows available for the selected date.
+              No shows available for the selected date and format.
               </div>
           )
         }
-        {showData?.map((curr, i) => (
+        {visibleShows.map((curr, i) => (
           <div key={i}>
             <div className="flex items-start gap-3 mb-2">
               <img

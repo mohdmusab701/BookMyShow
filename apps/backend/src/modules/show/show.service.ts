@@ -1,8 +1,10 @@
 import mongoose, { ClientSession, mongo, Types } from "mongoose";
-import { generateSeatLayout, groupShowsByTheatreAndMovie } from "../../utils";
+import { escapeRegExp, generateSeatLayout, groupShowsByTheatreAndMovie } from "../../utils";
 import { IShow } from "./show.interface";
 import { ShowModel } from "./show.model";
 import createHttpError from "http-errors";
+import { MovieModel } from "../movie/movie.model";
+import { TheaterModel } from "../theater/theater.model";
 
 export interface BookingFee {
   ticketPrice: number;
@@ -46,7 +48,18 @@ export const calculateBookingFee = (show: IShow, seats: string[]): BookingFee =>
 
 //1. Create a show
 export const createShow = async (showData: IShow) => {
-  const seatLayout = generateSeatLayout();
+  const [movie, theater] = await Promise.all([
+    MovieModel.exists({ _id: String(showData.movie) }),
+    TheaterModel.exists({ _id: String(showData.theater) }),
+  ]);
+  if (!movie) {
+    throw createHttpError(404, "Movie not found");
+  }
+  if (!theater) {
+    throw createHttpError(404, "Theater not found");
+  }
+
+  const seatLayout = generateSeatLayout(showData.priceMap);
   const showToCreate = { ...showData, seatLayout };
 
   return await ShowModel.create(showToCreate);
@@ -57,9 +70,16 @@ export const getShowsByMovieDateLocation = async (
   date: string,
   location: string
 ) => {
+  if (!Types.ObjectId.isValid(movieId)) {
+    throw createHttpError(400, "Invalid movie");
+  }
+  if (!location.trim()) {
+    throw createHttpError(400, "Location is required");
+  }
+
   const query: any = {
     movie: new Types.ObjectId(movieId),
-    location: { $regex: new RegExp(location, "i") },
+    location: { $regex: new RegExp(escapeRegExp(location), "i") },
   };
 
   if (date) {
@@ -76,7 +96,15 @@ export const getShowsByMovieDateLocation = async (
 };
 //3. get show by id
 export const getShowById = async (showId: string) => {
-  return await ShowModel.findById(showId).populate("movie theater");
+  if (!Types.ObjectId.isValid(showId)) {
+    throw createHttpError(400, "Invalid show");
+  }
+
+  const show = await ShowModel.findById(showId).populate("movie theater");
+  if (!show) {
+    throw createHttpError(404, "Show not found");
+  }
+  return show;
 };
 
 //4. update seat status

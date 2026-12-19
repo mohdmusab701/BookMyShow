@@ -5,6 +5,7 @@ import { calculateBookingFee } from "../modules/show/show.service";
 
 const SHOW_ID_PATTERN = /^[a-f\d]{24}$/i;
 const SEAT_ID_PATTERN = /^[A-Z][1-9]\d{0,1}$/;
+const SEAT_LOCK_TTL_SECONDS = 300;
 
 const LOCK_SEATS_SCRIPT = `
 local unavailable = {}
@@ -54,6 +55,16 @@ export const registerSocketHandlers = (socket: Socket, io: Server) => {
     }
 
     try {
+      const showExists = await ShowModel.exists({ _id: showId });
+      if (!showExists) {
+        socket.emit("seat-lock-error", { message: "Show not found" });
+        return;
+      }
+
+      const previousShowId = socket.data.showId;
+      if (previousShowId && previousShowId !== showId) {
+        socket.leave(previousShowId);
+      }
       socket.join(showId);
       socket.data.showId = showId;
 
@@ -77,12 +88,23 @@ export const registerSocketHandlers = (socket: Socket, io: Server) => {
     }
   });
 
+  socket.on("leave-show", ({ showId } = {}) => {
+    if (typeof showId !== "string" || !SHOW_ID_PATTERN.test(showId)) {
+      return;
+    }
+
+    socket.leave(showId);
+    if (socket.data.showId === showId) {
+      delete socket.data.showId;
+    }
+  });
+
   socket.on("lock-seats", async (request = {}, acknowledge) => {
     const respond = typeof acknowledge === "function" ? acknowledge : () => {};
     const { showId, seatIds } = request;
     const userId = socket.data.userId;
 
-    if (!userId || !isValidSeatRequest(showId, seatIds)) {
+    if (!userId || !isValidSeatRequest(showId, seatIds) || !socket.rooms.has(showId)) {
       respond({ success: false, message: "Invalid seat lock request" });
       return;
     }
@@ -101,7 +123,7 @@ export const registerSocketHandlers = (socket: Socket, io: Server) => {
         `locked-seats:{${showId}}`,
         ...seatIds.map((seatId) => `seat-lock:{${showId}}:${seatId}`),
         userId,
-        "300",
+        String(SEAT_LOCK_TTL_SECONDS),
         ...seatIds
       );
       const unavailable = Array.isArray(result) ? result as string[] : [];
@@ -115,7 +137,10 @@ export const registerSocketHandlers = (socket: Socket, io: Server) => {
       }
 
       io.to(showId).emit("seat-locked", { showId, seatIds });
-      respond({ success: true });
+      respond({
+        success: true,
+        expiresAt: Date.now() + SEAT_LOCK_TTL_SECONDS * 1000,
+      });
     } catch (error) {
       console.error("Could not lock seats", error);
       respond({ success: false, message: "Could not reserve these seats" });

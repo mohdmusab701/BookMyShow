@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Header from "../components/seat-layout/Header";
 import dayjs from "dayjs";
 import { calculateTotalPrice, groupSeatsByType } from "../utils";
@@ -34,10 +34,36 @@ const Checkout = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { location } = useLocation();
-  const { selectedSeats, shows: showData } = useSeatContext();
+  const { selectedSeats, shows: showData, lockExpiresAt, setLockExpiresAt } = useSeatContext();
   const showId = showData?._id;
-  const [timeLeft, setTimeLeft] = useState(300); // 5 minutes = 300 seconds
+  const [timeLeft, setTimeLeft] = useState(() =>
+    lockExpiresAt ? Math.max(0, Math.ceil((lockExpiresAt - Date.now()) / 1000)) : 300
+  );
+  const [paymentProcessing, setPaymentProcessing] = useState(false);
+  const paymentFinishedRef = useRef(false);
+
+  const releaseSeatLocks = () => {
+    if (showId && selectedSeats.length > 0) {
+      socket.emit("unlock-seats", { showId, seatIds: selectedSeats });
+    }
+  };
+
+  const returnToSeatSelection = (message) => {
+    if (!paymentFinishedRef.current) {
+      paymentFinishedRef.current = true;
+      releaseSeatLocks();
+      setLockExpiresAt(null);
+      toast.error(message);
+      navigate(-1);
+    }
+  };
+
   useEffect(() => {
+    if (!lockExpiresAt) {
+      return;
+    }
+
+    setTimeLeft(Math.max(0, Math.ceil((lockExpiresAt - Date.now()) / 1000)));
     const interval = setInterval(() => {
       setTimeLeft((previous) => {
         if (previous <= 1) {
@@ -45,6 +71,7 @@ const Checkout = () => {
           if (showId) {
             socket.emit("unlock-seats", { showId, seatIds: selectedSeats });
           }
+          setLockExpiresAt(null);
           toast.error("Time expired!");
           navigate("/");
           return 0;
@@ -54,9 +81,12 @@ const Checkout = () => {
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [navigate, selectedSeats, showId]);
+  }, [navigate, selectedSeats, showId, lockExpiresAt, setLockExpiresAt]);
 
-  const { base, tax, total } = calculateTotalPrice(selectedSeats);
+  const { base, tax, total, valid: validPrice } = calculateTotalPrice(
+    selectedSeats,
+    showData?.seatLayout,
+  );
 
   useEffect(() => {
     if (!showData || selectedSeats.length === 0) {
@@ -72,8 +102,11 @@ const Checkout = () => {
     onSuccess: (data) => {
       
       const orderData = data?.data;
+      if (!orderData?.id || !orderData.amount || !orderData.currency) {
+        returnToSeatSelection("The payment order response was incomplete");
+        return;
+      }
 
-      
       const options = {
         key: `${import.meta.env.VITE_RAZORPAY_API_KEY}`,
         amount: orderData?.amount,
@@ -82,6 +115,8 @@ const Checkout = () => {
         description: "Secure Payment for Your Booking",
         order_id: orderData?.id,
         handler: async function (response) {
+          paymentFinishedRef.current = true;
+          setPaymentProcessing(true);
           try {
             await verifyPaymentRazorpay(response);
             const reqData = {
@@ -95,6 +130,11 @@ const Checkout = () => {
             toast.error(error?.response?.data?.message || "Payment verification failed");
           }
         },
+        modal: {
+          ondismiss: () => {
+            returnToSeatSelection("Payment cancelled. Your seat selection was released.");
+          },
+        },
         prefill: {
           name: user?.name,
           email: user?.email,
@@ -104,39 +144,42 @@ const Checkout = () => {
       };
 
       const rzp = new window.Razorpay(options);
+      rzp.on("payment.failed", () => {
+        returnToSeatSelection("Payment failed. Your seat selection was released.");
+      });
       rzp.open();
 
 
     }, 
     onError: (error) => {
-      toast.error(error?.response?.data?.message || "Could not create the payment order");
+      returnToSeatSelection(
+        error?.response?.data?.message || "Could not create the payment order",
+      );
     }
   })
 
   const bookTicketMutation = useMutation({
     mutationFn : (reqData) => bookShow(reqData),
     onSuccess: (data) => {
-      console.log(data);
       toast.success(data?.data?.message);
       socket.emit("unlock-seats", {
         showId: showData._id,
         seatIds: selectedSeats
       })
+      setLockExpiresAt(null);
       navigate(`/profile/${user._id}/booking`);
     },
-    onError: (error) => {
-      toast.error(
+    onError: (error, reqData) => {
+      const message =
         error?.response?.data?.message ||
-        "Payment completed but the booking could not be confirmed. Contact support with your payment ID."
-      );
+        "Payment completed but the booking could not be confirmed.";
+      toast.error(`${message} Payment ID: ${reqData.paymentId}`);
     }
   })
 
   const handleBookSeat = async () => {
       try {
-        console.log(razorPayScript);
         const res = await loadScript(razorPayScript);
-        console.log(res)
         if(!res) {
           toast.error("Razorpay SDK failed to load. Are you online?", {
           variant: "warning",
@@ -154,8 +197,7 @@ const Checkout = () => {
         createOrderMutation.mutate(reqData);
 
       } catch (error) {
-        console.log(error);
-        toast.error(error);
+        toast.error(error?.message || "Could not load the payment service");
       }
   }
 
@@ -246,7 +288,7 @@ const Checkout = () => {
               <p className="font-medium text-sm flex items-center gap-2">
                 <BiSolidOffer size={20} /> Available Offers
               </p>
-              <p className="text-sm text-center text-blue-600 font-medium cursor-pointer">
+              <p className="text-sm text-center text-blue-600 font-medium">
                 View all offers
               </p>
             </div>
@@ -286,17 +328,27 @@ const Checkout = () => {
 
             {/* Terms and button */}
             <div className="border border-gray-200 rounded-[24px] px-6 py-5">
-              <p className="text-sm font-medium cursor-pointer flex items-center gap-2">
+              <p className="text-sm font-medium flex items-center gap-2">
                 <CiCircleQuestion size={24} /> Terms and conditions
               </p>
             </div>
 
-            <div onClick={handleBookSeat} className="flex justify-between items-center bg-black rounded-[24px] px-6 py-4 cursor-pointer">
+            <button
+              type="button"
+              onClick={handleBookSeat}
+              disabled={!validPrice || createOrderMutation.isPending || bookTicketMutation.isPending || paymentProcessing}
+              className="flex w-full justify-between items-center bg-black rounded-[24px] px-6 py-4 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+            >
               <p className="text-white font-bold">
-                ₹{total} <span className="text-xs font-medium">TOTAL</span>
+                {validPrice ? `₹${total}` : "Seats unavailable"}{" "}
+                {validPrice && <span className="text-xs font-medium">TOTAL</span>}
               </p>
-              <p className="text-white font-medium">Proceed To Pay</p>
-            </div>
+              <p className="text-white font-medium">
+                {createOrderMutation.isPending || bookTicketMutation.isPending || paymentProcessing
+                  ? "Processing..."
+                  : "Proceed To Pay"}
+              </p>
+            </button>
           </div>
         </div>
       </div>

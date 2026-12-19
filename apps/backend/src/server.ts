@@ -23,6 +23,10 @@ const startServer = async () => {
       methods: ["GET", "POST"],
       credentials: true,
     },
+    allowRequest: (request, callback) => {
+      const origin = request.headers.origin;
+      callback(null, typeof origin === "string" && config.frontendOrigins.includes(origin));
+    },
   });
 
   io.use((socket, next) => {

@@ -7,7 +7,12 @@ import { isValidEmail } from "../../utils";
 import { ITokenPayload } from "./auth.interface";
 import { JwtPayload } from "jsonwebtoken";
 import { config } from "../../config/config";
+import { clearCsrfToken, issueCsrfToken } from "../../middlewares/csrf.middleware";
 
+export const getCsrfToken = (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.status(200).json({ csrfToken: issueCsrfToken(req, res) });
+};
 
 export const sendOtp = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -24,6 +29,8 @@ export const sendOtp = async (req: Request, res: Response, next: NextFunction) =
             return next(err);
         }
 
+        await OtpService.enforceOtpRateLimit("send", email, req.ip || "unknown");
+
         // 1. Create OTP;
         const otp = OtpService.generateOTP();
 
@@ -37,7 +44,6 @@ export const sendOtp = async (req: Request, res: Response, next: NextFunction) =
         try {
             await OtpService.sendOTPtoEmail(email, otp);
         } catch (error) {
-            console.log(error);
             const err = new createHttpError.InternalServerError("Error sending OTP to email");
             return next(err);
         }
@@ -61,6 +67,8 @@ export const verifyOTP = async (req: Request, res: Response, next: NextFunction)
         return next(err);
     }
 
+    await OtpService.enforceOtpRateLimit("verify", email, req.ip || "unknown");
+
     // 1. OTP Verification;
     const [hashedOTP, expires] = hash.split(".");
     if(Date.now() > +expires){
@@ -77,12 +85,10 @@ export const verifyOTP = async (req: Request, res: Response, next: NextFunction)
     }
 
     // 2. Find or Create a new user;
-    console.log(isValid);
     let user;
     try {
         user = await UserService.getUserByEmail(email);
         if(!user){
-            console.log("inside")
             user = await UserService.createUser({email});
         }
     } catch (error) {
@@ -112,7 +118,7 @@ export const verifyOTP = async (req: Request, res: Response, next: NextFunction)
         secure: config.cookieSecure,
     })
 
-    res.json({auth: true, user});
+    res.json({auth: true, user, csrfToken: issueCsrfToken(req, res)});
 
 }
 
@@ -121,7 +127,9 @@ export const logout = async (req: Request, res: Response, next: NextFunction) =>
         const { refreshToken } = req.cookies;
 
         // delete refresh token from db
-        await TokenService.deleteRefreshToken(refreshToken);
+        if (refreshToken) {
+            await TokenService.deleteRefreshToken(refreshToken);
+        }
 
         const cookieOptions = {
             httpOnly: true,
@@ -130,8 +138,9 @@ export const logout = async (req: Request, res: Response, next: NextFunction) =>
         };
         res.clearCookie('accessToken', cookieOptions);
         res.clearCookie('refreshToken', cookieOptions);
+        clearCsrfToken(res);
 
-        res.json({msg: "Logged out successfully"}).status(200);
+        res.status(200).json({msg: "Logged out successfully"});
 
     } catch (error) {
         next(error);
@@ -157,6 +166,14 @@ export const refreshToken = async (req: Request, res: Response, next: NextFuncti
     }
 
     // 3. Check if refresh token is in DB;
+    if (
+        typeof decodedToken !== "object" ||
+        decodedToken === null ||
+        typeof decodedToken._id !== "string"
+    ) {
+        return next(createHttpError.Unauthorized("Invalid refresh token, please login again"));
+    }
+
     try {
         const token = await TokenService.findRefreshToken(decodedToken._id, refreshTokenFromCookies);
         if(!token){
@@ -175,7 +192,14 @@ export const refreshToken = async (req: Request, res: Response, next: NextFuncti
 
     // 5. Update refresh token in DB;
     try {
-        await TokenService.updateRefreshToken(decodedToken._id, refreshToken);
+        const updated = await TokenService.updateRefreshToken(
+            decodedToken._id,
+            refreshTokenFromCookies,
+            refreshToken
+        );
+        if (!updated) {
+            return next(createHttpError.Unauthorized("Refresh token has already been used"));
+        }
     } catch (error) {
         return next(error);
     }
@@ -195,6 +219,6 @@ export const refreshToken = async (req: Request, res: Response, next: NextFuncti
         secure: config.cookieSecure,
     });
 
-    res.json({auth: true}).status(200);
+    res.status(200).json({auth: true, csrfToken: issueCsrfToken(req, res)});
 
 }

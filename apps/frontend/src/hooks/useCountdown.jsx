@@ -3,14 +3,23 @@ import React, { useEffect, useState } from 'react'
 export const useCountdown = ({ initialTimeInSeconds }) => {
 
     const [timeInSeconds, setTimeInSeconds] = useState(initialTimeInSeconds);
+    const [endTime, setEndTime] = useState(() => Date.now() + initialTimeInSeconds * 1000);
 
     useEffect(() => {
+        const updateTime = () => {
+            setTimeInSeconds(Math.max(0, Math.ceil((endTime - Date.now()) / 1000)));
+        };
+        updateTime();
         const interValId = setInterval(() => {
-            setTimeInSeconds(prevTime => prevTime - 1);
+            updateTime();
         }, 1000);
 
         return () => clearInterval(interValId);
-    }, [])
+    }, [endTime])
+
+    const reset = () => {
+        setEndTime(Date.now() + initialTimeInSeconds * 1000);
+    };
 
     const minutes = Math.floor(timeInSeconds / 60);
     const seconds = timeInSeconds % 60;
@@ -20,7 +29,8 @@ export const useCountdown = ({ initialTimeInSeconds }) => {
 
     return {
         displayTime: `${displayMinutes}:${displaySeconds}`,
-        isExpired: timeInSeconds <= 0
+        isExpired: timeInSeconds <= 0,
+        reset,
     }
 
 }

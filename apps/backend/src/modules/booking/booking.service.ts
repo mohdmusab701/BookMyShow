@@ -22,6 +22,23 @@ export const createBooking = async (bookingData: IBookingRequest, userId: string
     throw createHttpError(400, "Invalid booking data");
   }
 
+  const sortedSeats = [...seats].sort();
+  const existingBooking = await BookingModel.findOne({ paymentId });
+  if (existingBooking) {
+    const sameSeats =
+      existingBooking.seats.length === sortedSeats.length &&
+      existingBooking.seats.every((seat, index) => seat === sortedSeats[index]);
+    if (
+      existingBooking.userId.toString() === userId &&
+      existingBooking.showId.toString() === showId &&
+      existingBooking.orderId === orderId &&
+      sameSeats
+    ) {
+      return existingBooking;
+    }
+    throw createHttpError(409, "This payment has already been used for another booking");
+  }
+
   const show = await ShowModel.findById(showId);
   if (!show) {
     throw createHttpError(404, "Show not found");
@@ -45,7 +62,7 @@ export const createBooking = async (bookingData: IBookingRequest, userId: string
   ]);
   const expectedSeatsDigest = crypto
     .createHash("sha256")
-    .update([...seats].sort().join(","))
+    .update(sortedSeats.join(","))
     .digest("hex");
   const expectedAmount = Math.round(bookingFee.total * 100);
 
@@ -80,7 +97,7 @@ export const createBooking = async (bookingData: IBookingRequest, userId: string
             bookingRef: generateBookingReference(),
             userId,
             showId,
-            seats: [...seats].sort(),
+            seats: sortedSeats,
             status: "CONFIRMED",
             orderId,
             paymentId,

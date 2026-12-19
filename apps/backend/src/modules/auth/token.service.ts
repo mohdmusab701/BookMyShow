@@ -39,10 +39,14 @@ export const deleteRefreshToken = async (token: string): Promise<{userId: string
     return await RefreshTokenModel.findOneAndDelete({token});
 }
 
-export const updateRefreshToken = async (userId: string, newToken: string): Promise<void> => {
-    try {
-        await RefreshTokenModel.updateOne({userId}, {token: newToken}, {upsert: true});
-    }catch (error) {
-        throw error;
-    }
+export const updateRefreshToken = async (
+    userId: string,
+    currentToken: string,
+    newToken: string
+): Promise<boolean> => {
+    const result = await RefreshTokenModel.updateOne(
+        { userId, token: currentToken },
+        { token: newToken }
+    );
+    return result.matchedCount === 1;
 }

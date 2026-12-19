@@ -13,6 +13,20 @@ const BannerSlider = () => {
     speed: 800,
     arrows: true,
     dots: true,
+    responsive: [
+      {
+        breakpoint: 1024,
+        settings: { centerPadding: "120px" },
+      },
+      {
+        breakpoint: 640,
+        settings: {
+          centerMode: false,
+          centerPadding: "0px",
+          arrows: false,
+        },
+      },
+    ],
   };
 
   return (
@@ -23,7 +37,7 @@ const BannerSlider = () => {
             <div key={i} className="px-2">
               <img
                 src={banner}
-                alt={`banner-${banner.id}`}
+                alt={`Promotional banner ${i + 1}`}
                 className="w-full h-[300px] rounded-xl object-cover"
               />
             </div>

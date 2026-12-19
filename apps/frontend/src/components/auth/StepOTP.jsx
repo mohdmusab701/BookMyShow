@@ -2,31 +2,54 @@ import {useRef, useState} from "react";
 import { useCountdown } from "../../hooks/useCountdown";
 import { IoClose } from "react-icons/io5";
 import { useAuth } from "../../context/AuthContext";
+import toast from "react-hot-toast";
 
 const StepOTP = ({ onNext }) => {
 
     const [otpArray, setOtpArray] = useState(new Array(4).fill(""));
     const inputRef = useRef([]);
-    const { verifyOtpRequest } = useAuth();
+    const {
+      verifyOtpRequest,
+      sendOtpRequest,
+      authData,
+      otpLoader,
+      verifyOtpLoader,
+    } = useAuth();
 
-    const { displayTime, isExpired } = useCountdown({
+    const { displayTime, isExpired, reset } = useCountdown({
         initialTimeInSeconds : 2 * 60,
     })
 
     const handleVerifyOtp = (e) => {
         e.preventDefault();
-        const otp = parseInt(otpArray.join(""), 10);
+        if (otpArray.some((digit) => !/^\d$/.test(digit))) {
+          toast.error("Enter the four-digit verification code");
+          return;
+        }
+        const otp = otpArray.join("");
         verifyOtpRequest(otp, onNext);
     }
 
     const handleResendOtp = (e) => {
         e.preventDefault();
+        if (!authData?.email) {
+          toast.error("Please start sign-in again to request another code");
+          return;
+        }
+        sendOtpRequest({
+          email: authData.email,
+          onNext: () => {
+            setOtpArray(new Array(4).fill(""));
+            reset();
+            inputRef.current[0]?.focus();
+          },
+        });
     }
 
     const handleOtpChange = ({ target }, index) => {
         const { value } = target;
-        if(!isNaN(parseInt(value))){
-          setOtpArray([...otpArray.map((d, idx) => (idx === index ? value : d))]);
+        if (value === "" || /^\d$/.test(value)) {
+          setOtpArray((current) => current.map((digit, idx) => (idx === index ? value : digit)));
 
           // Focus on next input
           if(value !== "" && index < inputRef.current.length - 1){
@@ -58,8 +81,15 @@ const StepOTP = ({ onNext }) => {
                 type="text"
                 name="otp"
                 maxLength={1}
+                inputMode="numeric"
+                autoComplete={index === 0 ? "one-time-code" : "off"}
                 value={digit}
                 onChange={(e) => handleOtpChange(e, index)}
+                onKeyDown={(event) => {
+                  if (event.key === "Backspace" && !digit && index > 0) {
+                    inputRef.current[index - 1]?.focus();
+                  }
+                }}
                 className="w-12 h-12 font-bold text-center rounded-md mx-1 border border-gray-200 text-white-500 outline-none"
             />
         ))}
@@ -71,30 +101,33 @@ const StepOTP = ({ onNext }) => {
       </div>
 
       {isExpired ? (
-        <p className="text-center text-xs text-indigo-500 cursor-pointer">OTP expired. Please <a href="" className="underline" onClick={handleResendOtp}>
-            resend OTP</a>.</p>
+        <p className="text-center text-xs text-indigo-500">
+          OTP expired. Please{" "}
+          <button
+            type="button"
+            className="underline disabled:opacity-50"
+            disabled={otpLoader}
+            onClick={handleResendOtp}
+          >
+            {otpLoader ? "sending..." : "resend OTP"}
+          </button>.
+        </p>
       ) : (
         <p className="text-center text-sm ">OTP expires in {displayTime}</p>
       )}
 
       <button
-        type="submit"
+        type="button"
         onClick={handleVerifyOtp}
+        disabled={verifyOtpLoader}
         className="w-full cursor-pointer text-white bg-black py-2 rounded-md text-lg hover:bg-gray-800 transition"
       >
-        Continue
+        {verifyOtpLoader ? "Verifying..." : "Continue"}
       </button>
 
       <p className="text-[#c4c5c5] text-center m-auto text-[12px]">
         By entering your email id, you're agreeing to our{" "}
-        <a href="" className="text-[#f74565]">
-          Terms of Service
-        </a>{" "}
-        and
-        <a href="" className="text-[#f74565]">
-          Privacy Policy
-        </a>
-        . Thanks!
+        Terms of Service and Privacy Policy. Thanks!
       </p>
     </div>
   );
