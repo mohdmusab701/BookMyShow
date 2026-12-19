@@ -1,0 +1,75 @@
+import { config as conf } from 'dotenv';
+conf();
+
+const requiredEnvironmentVariables = [
+    "MONGO_REPLICA_STRING",
+    "ACCESS_TOKEN_SECRET",
+    "REFRESH_TOKEN_SECRET",
+    "HASH_SECRET",
+    "EMAIL_USERNAME",
+    "EMAIL_PASSWORD",
+    "RAZORPAY_API_KEY",
+    "RAZORPAY_SECRET_KEY",
+];
+
+const missingEnvironmentVariables = requiredEnvironmentVariables.filter(
+    (name) => !process.env[name]?.trim()
+);
+
+if (missingEnvironmentVariables.length > 0) {
+    throw new Error(
+        `Missing required environment variables: ${missingEnvironmentVariables.join(", ")}`
+    );
+}
+
+const port = Number(process.env.PORT || 9000);
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error("PORT must be an integer between 1 and 65535");
+}
+
+const frontendOrigins = (process.env.FRONTEND_URL ||
+    (process.env.NODE_ENV === "production" ? "" : "http://localhost:5173"))
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+if (frontendOrigins.length === 0) {
+    throw new Error("FRONTEND_URL must contain at least one allowed frontend origin");
+}
+
+if (!process.env.REDIS_URL && !process.env.REDIS_HOST) {
+    throw new Error("Set REDIS_URL or REDIS_HOST");
+}
+
+const cookieSecure = process.env.COOKIE_SECURE
+    ? process.env.COOKIE_SECURE.toLowerCase() === "true"
+    : process.env.NODE_ENV === "production";
+const cookieSameSite = process.env.COOKIE_SAME_SITE ||
+    (cookieSecure ? "none" : "lax");
+if (cookieSameSite !== "none" && cookieSameSite !== "lax" && cookieSameSite !== "strict") {
+    throw new Error("COOKIE_SAME_SITE must be none, lax, or strict");
+}
+if (cookieSameSite === "none" && !cookieSecure) {
+    throw new Error("COOKIE_SECURE must be true when COOKIE_SAME_SITE is none");
+}
+
+const _config = {
+    port,
+    nodeEnv: process.env.NODE_ENV || "development",
+    databaseReplicaSet: process.env.MONGO_REPLICA_STRING!,
+    accessTokenSecret: process.env.ACCESS_TOKEN_SECRET!,
+    refreshTokenSecret: process.env.REFRESH_TOKEN_SECRET!,
+    hashingSecret: process.env.HASH_SECRET!,
+    emailUsername: process.env.EMAIL_USERNAME!,
+    emailPassword: process.env.EMAIL_PASSWORD!,
+    redisUrl: process.env.REDIS_URL,
+    redisHost: process.env.REDIS_HOST || "127.0.0.1",
+    redisPort: Number(process.env.REDIS_PORT || 6379),
+    razorpayKey: process.env.RAZORPAY_API_KEY!,
+    razorpaySecret: process.env.RAZORPAY_SECRET_KEY!,
+    frontendOrigins,
+    cookieSecure,
+    cookieSameSite: cookieSameSite as "none" | "lax" | "strict",
+}
+
+export const config = Object.freeze(_config);
