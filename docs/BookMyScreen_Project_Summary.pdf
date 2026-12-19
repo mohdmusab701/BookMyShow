@@ -1,0 +1,203 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 5973 >>
+stream
+0.075 0.145 0.255 rg 0 782 595 60 re f
+1.000 1.000 1.000 rg BT /F2 17 Tf 1 0 0 1 44 816 Tm (BookMyScreen | Project Summary) Tj ET
+0.820 0.880 0.940 rg BT /F1 8 Tf 1 0 0 1 44 797 Tm (Architecture, booking flow, setup and deployment) Tj ET
+0.080 0.300 0.480 rg BT /F2 13 Tf 1 0 0 1 44 755 Tm (1. What the project does) Tj ET
+0.18 0.53 0.72 RG 44 746 m 112 746 l S
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 731 Tm (BookMyScreen is a full-stack movie ticket booking application. Users browse movies and showtimes,) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 718 Tm (choose seats, pay through Razorpay, and view their bookings. Temporary seat locks and live updates) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 705 Tm (help coordinate customers looking at the same show.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 688 Tm (The UI is React with Vite and JavaScript/JSX. The API is Node.js, Express and TypeScript. MongoDB) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 675 Tm (stores application records, Redis holds expiring seat locks, Socket.IO broadcasts availability,) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 662 Tm (Gmail SMTP sends OTPs, and Razorpay processes checkout.) Tj ET
+0.080 0.300 0.480 rg BT /F2 13 Tf 1 0 0 1 44 642 Tm (2. Organized repository) Tj ET
+0.18 0.53 0.72 RG 44 633 m 112 633 l S
+0.94 0.96 0.98 rg 44 494 507 127 re f
+0.120 0.200 0.290 rg BT /F1 8 Tf 1 0 0 1 53 618 Tm (BookMyScreen/) Tj ET
+0.120 0.200 0.290 rg BT /F1 8 Tf 1 0 0 1 53 605 Tm (  apps/frontend/       React/Vite user interface) Tj ET
+0.120 0.200 0.290 rg BT /F1 8 Tf 1 0 0 1 53 592 Tm (  apps/backend/        Express/TypeScript API and seed scripts) Tj ET
+0.120 0.200 0.290 rg BT /F1 8 Tf 1 0 0 1 53 579 Tm (  docs/                project notes) Tj ET
+0.120 0.200 0.290 rg BT /F1 8 Tf 1 0 0 1 53 566 Tm (  docker-compose.yml   full local Docker stack) Tj ET
+0.120 0.200 0.290 rg BT /F1 8 Tf 1 0 0 1 53 553 Tm (  docker-compose.local.yml  local MongoDB + Redis only) Tj ET
+0.120 0.200 0.290 rg BT /F1 8 Tf 1 0 0 1 53 540 Tm (  .env.example         safe configuration template) Tj ET
+0.120 0.200 0.290 rg BT /F1 8 Tf 1 0 0 1 53 527 Tm (  .env                 private local secrets \(never commit\)) Tj ET
+0.120 0.200 0.290 rg BT /F1 8 Tf 1 0 0 1 53 514 Tm (  README.md            setup and deployment guide) Tj ET
+0.080 0.300 0.480 rg BT /F2 13 Tf 1 0 0 1 44 488 Tm (3. How the services fit together) Tj ET
+0.18 0.53 0.72 RG 44 479 m 112 479 l S
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 464 Tm (- Frontend calls the backend at /api/v1 for movie, show, authentication, payment and booking) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 52 451 Tm (  operations.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 436 Tm (- MongoDB stores users, refresh tokens, movies, theatres, shows and bookings. Booking) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 52 423 Tm (  transactions require MongoDB replica-set support.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 408 Tm (- Redis stores temporary seat-lock keys with a five-minute expiry. Socket.IO sends live) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 52 395 Tm (  lock/unlock updates to clients in a show room.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 380 Tm (- The backend serves both REST endpoints and Socket.IO from the same HTTP server; its /healthz) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 52 367 Tm (  endpoint is used for health checks.) Tj ET
+0.080 0.300 0.480 rg BT /F2 13 Tf 1 0 0 1 44 349 Tm (4. Frontend structure and responsibilities) Tj ET
+0.18 0.53 0.72 RG 44 340 m 112 340 l S
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 325 Tm (The React app is in apps/frontend/src. App.jsx defines page routes and protects booking/profile) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 312 Tm (routes. React Query fetches and mutates remote data; Axios uses VITE_BACKEND_URL and sends cookies) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 299 Tm (with requests.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 282 Tm (- pages/: Home, Movies, MovieDetails, SeatLayout, Checkout and Profile screens.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 267 Tm (- components/: reusable page sections, movie/show widgets, auth steps, seat layout and booking) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 52 254 Tm (  history.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 239 Tm (- context/: authentication state, selected show/seats and selected location.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 224 Tm (- utils/socket.js: Socket.IO client; VITE_SOCKET_URL can be set directly or derived from the API) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 52 211 Tm (  URL.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 196 Tm (- VITE_RAZORPAY_API_KEY is the public Razorpay key ID used by the browser. The Razorpay secret) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 52 183 Tm (  must stay on the backend.) Tj ET
+0.080 0.300 0.480 rg BT /F2 13 Tf 1 0 0 1 44 165 Tm (5. Backend structure and API) Tj ET
+0.18 0.53 0.72 RG 44 156 m 112 156 l S
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 141 Tm (The API is in apps/backend/src. Routes map HTTP requests to controllers; controllers coordinate) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 128 Tm (request/response handling; services contain business rules; models define MongoDB collections.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 111 Tm (- modules/auth: OTP generation/email, verification, JWT access/refresh tokens and logout.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 96 Tm (- modules/movie, theater, show: catalogue, venue, showtime and seat-layout operations.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 81 Tm (- modules/payment: server-calculated Razorpay order creation and signature/order checks.) Tj ET
+0.82 0.85 0.89 RG 44 48 m 551 48 l S
+0.400 0.450 0.520 rg BT /F1 7 Tf 1 0 0 1 44 31 Tm (BookMyScreen project overview | No credentials included) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 6035 >>
+stream
+0.075 0.145 0.255 rg 0 782 595 60 re f
+1.000 1.000 1.000 rg BT /F2 17 Tf 1 0 0 1 44 816 Tm (BookMyScreen | Project Summary) Tj ET
+0.820 0.880 0.940 rg BT /F1 8 Tf 1 0 0 1 44 797 Tm (Architecture, booking flow, setup and deployment) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 758 Tm (- modules/booking: verifies captured payment, confirms seats and stores a booking inside a) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 52 745 Tm (  MongoDB transaction.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 730 Tm (- middlewares/: authentication, administrator checks, Zod request validation and centralized) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 52 717 Tm (  errors.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 702 Tm (- socket/sockethandlers.ts: authenticated Socket.IO rooms and atomic Redis seat-lock operations.) Tj ET
+0.080 0.300 0.480 rg BT /F2 13 Tf 1 0 0 1 44 684 Tm (6. Sign-in flow) Tj ET
+0.18 0.53 0.72 RG 44 675 m 112 675 l S
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 660 Tm (A user submits an email address. The backend generates a short OTP, HMAC-hashes it with an expiry,) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 647 Tm (emails it, and returns the hash/expiry data. Verification finds or creates the user, issues access) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 634 Tm (and refresh tokens in HTTP-only cookies, and stores the refresh token in MongoDB. Auth middleware) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 621 Tm (reads the access cookie for protected requests.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 604 Tm (The frontend connects its socket after login; the socket handshake uses the authentication cookie.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 591 Tm (Profile data and booking operations use the same authenticated session.) Tj ET
+0.080 0.300 0.480 rg BT /F2 13 Tf 1 0 0 1 44 571 Tm (7. Seat-to-booking flow) Tj ET
+0.18 0.53 0.72 RG 44 562 m 112 562 l S
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 547 Tm (- The frontend loads a show and renders its seat layout; selecting seats is initially local UI) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 52 534 Tm (  state.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 519 Tm (- On Proceed, it requests a Redis lock. The server verifies the authenticated user, show and) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 52 506 Tm (  seat availability, then atomically locks the requested seats for five minutes and broadcasts) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 52 493 Tm (  the change.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 478 Tm (- Checkout asks the backend to create a Razorpay order using prices calculated from the show,) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 52 465 Tm (  not a client-supplied amount. Order notes associate the order with the user, show and selected) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 52 452 Tm (  seats.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 437 Tm (- After Razorpay checkout, the frontend sends payment details for verification. The booking) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 52 424 Tm (  service independently fetches the payment/order and checks captured status, amount, currency,) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 52 411 Tm (  ownership and seat selection.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 396 Tm (- A MongoDB transaction marks seats BOOKED and inserts the booking. Successful checkout releases) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 52 383 Tm (  Redis locks; the persistent booked status comes from MongoDB.) Tj ET
+0.080 0.300 0.480 rg BT /F2 13 Tf 1 0 0 1 44 365 Tm (8. Main data records) Tj ET
+0.18 0.53 0.72 RG 44 356 m 112 356 l S
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 341 Tm (- Movie: title, description, genre, language, rating, poster and release metadata.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 326 Tm (- Theater: name, city/state, location and logo.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 311 Tm (- Show: movie/theater references, date/time, format, pricing and seat layout/status.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 296 Tm (- User and RefreshToken: account details and stored refresh-token sessions.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 281 Tm (- Booking: user/show references, seats, booking reference, payment/order IDs and fee breakdown.) Tj ET
+0.080 0.300 0.480 rg BT /F2 13 Tf 1 0 0 1 44 263 Tm (9. Local environment and Docker run) Tj ET
+0.18 0.53 0.72 RG 44 254 m 112 254 l S
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 239 Tm (Copy the root .env.example to .env and fill in three distinct random app secrets, email) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 226 Tm (credentials and Razorpay test credentials. For the bundled Docker setup, MongoDB and Redis URLs) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 213 Tm (default to the internal Compose services. Keep .env out of Git and never paste connection strings) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 200 Tm (or credentials into public places.) Tj ET
+0.94 0.96 0.98 rg 44 124 507 62 re f
+0.120 0.200 0.290 rg BT /F1 8 Tf 1 0 0 1 53 183 Tm (docker compose config --quiet) Tj ET
+0.120 0.200 0.290 rg BT /F1 8 Tf 1 0 0 1 53 170 Tm (docker compose up --build -d) Tj ET
+0.120 0.200 0.290 rg BT /F1 8 Tf 1 0 0 1 53 157 Tm (docker compose ps) Tj ET
+0.120 0.200 0.290 rg BT /F1 8 Tf 1 0 0 1 53 144 Tm (Invoke-RestMethod http://localhost:9000/healthz) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 121 Tm (Open the frontend at http://localhost:8080. The backend is at http://localhost:9000. Seed commands) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 108 Tm (add demo movies, theatres and shows, but delete/replace their matching collections; run them only) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 95 Tm (when intended.) Tj ET
+0.82 0.85 0.89 RG 44 48 m 551 48 l S
+0.400 0.450 0.520 rg BT /F1 7 Tf 1 0 0 1 44 31 Tm (BookMyScreen project overview | No credentials included) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 4328 >>
+stream
+0.075 0.145 0.255 rg 0 782 595 60 re f
+1.000 1.000 1.000 rg BT /F2 17 Tf 1 0 0 1 44 816 Tm (BookMyScreen | Project Summary) Tj ET
+0.820 0.880 0.940 rg BT /F1 8 Tf 1 0 0 1 44 797 Tm (Architecture, booking flow, setup and deployment) Tj ET
+0.080 0.300 0.480 rg BT /F2 13 Tf 1 0 0 1 44 755 Tm (10. Deployment configuration) Tj ET
+0.18 0.53 0.72 RG 44 746 m 112 746 l S
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 731 Tm (The intended managed setup is Render for the API, Vercel for the frontend, MongoDB Atlas for) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 718 Tm (MongoDB and Upstash for Redis. The backend deployment URL shared for this project is) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 705 Tm (https://bookmyshow-mdhz.onrender.com; verify its /healthz endpoint in the browser.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 688 Tm (- Render backend root: apps/backend; Docker runtime; health check: /healthz; keep one backend) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 52 675 Tm (  instance until Socket.IO has a Redis broadcast adapter.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 660 Tm (- Render environment: NODE_ENV, MONGO_REPLICA_STRING, REDIS_URL, ACCESS_TOKEN_SECRET,) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 52 647 Tm (  REFRESH_TOKEN_SECRET, HASH_SECRET, EMAIL_USERNAME, EMAIL_PASSWORD, RAZORPAY_API_KEY,) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 52 634 Tm (  RAZORPAY_SECRET_KEY and FRONTEND_URL.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 619 Tm (- Vercel frontend root: apps/frontend; build command npm run build; output directory dist.) Tj ET
+0.94 0.96 0.98 rg 44 558 507 49 re f
+0.120 0.200 0.290 rg BT /F1 8 Tf 1 0 0 1 53 604 Tm (VITE_BACKEND_URL=https://bookmyshow-mdhz.onrender.com/api/v1) Tj ET
+0.120 0.200 0.290 rg BT /F1 8 Tf 1 0 0 1 53 591 Tm (VITE_SOCKET_URL=https://bookmyshow-mdhz.onrender.com) Tj ET
+0.120 0.200 0.290 rg BT /F1 8 Tf 1 0 0 1 53 578 Tm (VITE_RAZORPAY_API_KEY=<public test key ID>) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 555 Tm (After Vercel creates the production site, set Render FRONTEND_URL to that exact origin and) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 542 Tm (redeploy. VITE_* values are embedded at frontend build time, so redeploy Vercel after changing) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 529 Tm (them. Without a shared custom domain, browser third-party-cookie rules can affect login) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 516 Tm (persistence.) Tj ET
+0.080 0.300 0.480 rg BT /F2 13 Tf 1 0 0 1 44 496 Tm (11. Readiness and important limitations) Tj ET
+0.18 0.53 0.72 RG 44 487 m 112 487 l S
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 472 Tm (- Local Docker images built successfully; frontend lint and backend TypeScript build passed.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 52 459 Tm (  Local API health returned ok and the Redis connection was verified after correcting the local) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 52 446 Tm (  URL format.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 431 Tm (- The user reported the Render backend URL above. The frontend production deployment was not) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 52 418 Tm (  confirmed at the time this summary was created.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 403 Tm (- Keep Razorpay in test mode until end-to-end testing is complete. Real-money launch needs) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 52 390 Tm (  payment webhooks/reconciliation and a refund/recovery process for captured payments where) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 52 377 Tm (  booking completion fails.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 362 Tm (- Only one backend replica is supported for live Socket.IO room broadcasts until a Redis) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 52 349 Tm (  Socket.IO adapter is configured.) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 44 334 Tm (- Demo seed scripts replace data. Configure database access restrictions, backups, HTTPS, and) Tj ET
+0.160 0.200 0.270 rg BT /F1 9 Tf 1 0 0 1 52 321 Tm (  secret rotation before public production use.) Tj ET
+0.82 0.85 0.89 RG 44 48 m 551 48 l S
+0.400 0.450 0.520 rg BT /F1 7 Tf 1 0 0 1 44 31 Tm (BookMyScreen project overview | No credentials included) Tj ET
+endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000133 00000 n 
+0000000203 00000 n 
+0000000278 00000 n 
+0000000414 00000 n 
+0000006439 00000 n 
+0000006575 00000 n 
+0000012662 00000 n 
+0000012799 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+17180
+%%EOF
