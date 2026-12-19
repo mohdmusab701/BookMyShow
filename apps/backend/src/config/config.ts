@@ -12,6 +12,30 @@ const requiredEnvironmentVariables = [
     "RAZORPAY_SECRET_KEY",
 ];
 
+const normalizeRedisUrl = (value?: string) => {
+    let url = value?.trim();
+    if (!url) {
+        return undefined;
+    }
+
+    url = url.replace(/^REDIS_URL\s*=/i, "").trim();
+
+    if (
+        (url.startsWith('"') && url.endsWith('"')) ||
+        (url.startsWith("'") && url.endsWith("'"))
+    ) {
+        url = url.slice(1, -1).trim();
+    } else if (
+        (url.startsWith('\\"') && url.endsWith('\\"')) ||
+        (url.startsWith("\\'") && url.endsWith("\\'"))
+    ) {
+        url = url.slice(2, -2).trim();
+    }
+
+    return url;
+};
+
+const redisUrl = normalizeRedisUrl(process.env.REDIS_URL);
 const missingEnvironmentVariables = requiredEnvironmentVariables.filter(
     (name) => !process.env[name]?.trim()
 );
@@ -37,7 +61,7 @@ if (frontendOrigins.length === 0) {
     throw new Error("FRONTEND_URL must contain at least one allowed frontend origin");
 }
 
-if (!process.env.REDIS_URL && !process.env.REDIS_HOST) {
+if (!redisUrl && !process.env.REDIS_HOST) {
     throw new Error("Set REDIS_URL or REDIS_HOST");
 }
 
@@ -62,7 +86,7 @@ const _config = {
     hashingSecret: process.env.HASH_SECRET!,
     emailUsername: process.env.EMAIL_USERNAME!,
     emailPassword: process.env.EMAIL_PASSWORD!,
-    redisUrl: process.env.REDIS_URL,
+    redisUrl,
     redisHost: process.env.REDIS_HOST || "127.0.0.1",
     redisPort: Number(process.env.REDIS_PORT || 6379),
     razorpayKey: process.env.RAZORPAY_API_KEY!,
