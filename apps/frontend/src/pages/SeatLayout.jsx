@@ -1,7 +1,7 @@
 import Header from "../components/seat-layout/Header";
 import Footer from "../components/seat-layout/Footer";
 import { useParams } from "react-router-dom";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { getShowById } from "../apis/index";
 import screenImg from "../assets/screen.png"; 
 import { useSeatContext } from "../context/SeatContext";
@@ -13,23 +13,27 @@ const Seat = ({ seat, row, selectedSeats, lockedSeats , onClick }) => {
   const seatId = `${row}${seat.number}`;
   const isLocked = lockedSeats?.includes(seatId);
   const isSelected = selectedSeats.includes(seatId);
+  const isUnavailable = seat.status !== "AVAILABLE";
 
   return (
     <button
-      className={`w-9 h-9 m-[2px] rounded-lg border text-sm
+      type="button"
+      aria-label={`Seat ${seatId}, ${isSelected ? "selected" : isLocked ? "temporarily unavailable" : isUnavailable ? "unavailable" : "available"}`}
+      aria-pressed={isSelected}
+      className={`grid h-8 w-8 place-items-center rounded-lg border text-xs font-semibold transition sm:h-9 sm:w-9 sm:text-sm
         ${
-          seat.status === "BOOKED"
-            ? "bg-gray-100 border-red-200 text-red-400 cursor-not-allowed"
+          isUnavailable
+            ? "cursor-not-allowed border-gray-200 bg-gray-100 text-gray-400"
             : isLocked
-            ? "bg-gray-200 border-gray-300 text-gray-400 cursor-not-allowed"
-            : isSelected
-            ? "bg-[#6e52fa] text-white border-[#cec4f7] border-3 cursor-pointer"
-            : "hover:bg-gray-100 border-black cursor-pointer"
+              ? "cursor-not-allowed border-amber-200 bg-amber-50 text-amber-500"
+              : isSelected
+                ? "border-[var(--bms-primary)] bg-[var(--bms-primary)] text-white shadow-sm"
+                : "border-gray-300 bg-white text-gray-700 hover:border-[var(--bms-primary)] hover:bg-rose-50"
         }`}
-      disabled={seat.status === "BOOKED" || isLocked}
+      disabled={isUnavailable || isLocked}
       onClick={onClick}
     >
-      {seat.status === "BOOKED" || isLocked ? "X" : seat.number}
+      {isUnavailable || isLocked ? "×" : seat.number}
     </button>
   );
 };
@@ -61,10 +65,13 @@ const SeatLayout = () => {
 
   const {
     data: showData,
+    isLoading,
+    isError,
+    isFetching,
+    refetch,
   } = useQuery({
     queryKey: ["show", showId],
     queryFn: async () => await getShowById(showId),
-    placeholderData: keepPreviousData,
     enabled: !!showId,
     select: (res) => res.data,
   });
@@ -107,7 +114,7 @@ const SeatLayout = () => {
 
   useEffect(() => {
     const onInitialLocks = ({ seatIds }) => {
-      setLockedSeats(seatIds);
+      setLockedSeats(Array.isArray(seatIds) ? seatIds : []);
     };
     const onSeatLocked = ({ seatIds, showId: incomingShowId }) => {
       if (incomingShowId !== showId) return;
@@ -148,43 +155,82 @@ const SeatLayout = () => {
   /* Socket.io Code ends */
 
 
-  return (
-    <>
-      <div className="h-screen overflow-y-hidden">
-        {/* Fixed Header */}
-        <div className="fixed top-0 left-0 w-full z-10">
-          <Header showData={showData} />
+  if (isLoading) {
+    return (
+      <main className="min-h-screen bg-[var(--bms-background)]">
+        <Header />
+        <div className="bms-page-width py-10" aria-label="Loading seat layout">
+          <div className="bms-skeleton mx-auto h-12 max-w-xl rounded-full" />
+          <div className="mt-10 space-y-4">
+            {Array.from({ length: 5 }, (_, index) => <div key={index} className="bms-skeleton mx-auto h-10 max-w-3xl rounded-xl" />)}
+          </div>
         </div>
-        {/* Scrollable Seat Layout */}
-         <div className="max-w-7xl mx-auto mt-[210px] px-6 pb-4 bg-white h-[calc(100vh-320px)] overflow-y-scroll scrollbar-hide">
-          <div className="flex flex-col items-center justify-center">
-            {showData?.seatLayout && (
-              <div className="flex flex-col items-center justify-center">
-                {Object.entries(
-                  showData.seatLayout.reduce((acc, curr) => {
-                    if (!acc[curr.type])
-                      acc[curr.type] = { price: curr.price, rows: [] };
-                    acc[curr.type].rows.push(curr);
-                    return acc;
-                  }, {})
-                ).map(([type, { price, rows }]) => (
-                  <div
-                    key={type}
-                    className="mb-12 w-full flex flex-col items-center justify-center"
-                  >
-                    <h2 className="text-center font-semibold text-lg mb-4">
-                      {type} : ₹{price}
-                    </h2>
-                    <div className="space-y-2">
+      </main>
+    );
+  }
+
+  if (isError || !showData) {
+    return (
+      <main className="min-h-screen bg-[var(--bms-background)]">
+        <Header />
+        <div className="bms-page-width py-12">
+          <div role="alert" className="bms-surface mx-auto flex max-w-lg flex-col items-center gap-3 p-8 text-center">
+            <h1 className="text-xl font-bold">Could not load this seat layout</h1>
+            <p className="text-sm text-gray-500">The latest seat availability could not be retrieved.</p>
+            <button type="button" disabled={isFetching} onClick={() => refetch()} className="bms-button-secondary text-sm disabled:opacity-60">
+              {isFetching ? "Retrying..." : "Try again"}
+            </button>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  const groupedRows = (showData.seatLayout || []).reduce((groups, row) => {
+    if (!groups[row.type]) groups[row.type] = { price: row.price, rows: [] };
+    groups[row.type].rows.push(row);
+    return groups;
+  }, {});
+
+  return (
+    <main className="min-h-screen bg-[var(--bms-background)]">
+      <div className="sticky top-0 z-30">
+        <Header showData={showData} />
+      </div>
+
+      <div className="bms-page-width pb-32 pt-7 sm:pt-9">
+        <div className="mb-7 text-center">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--bms-primary)]">Pick your seats</p>
+          <h2 className="mt-2 text-xl font-extrabold tracking-tight text-gray-900 sm:text-2xl">Make it a great view</h2>
+        </div>
+
+        <div className="mb-7 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-gray-600" aria-label="Seat legend">
+          <span className="inline-flex items-center gap-2"><span className="h-4 w-4 rounded border border-gray-300 bg-white" />Available</span>
+          <span className="inline-flex items-center gap-2"><span className="grid h-4 w-4 place-items-center rounded border border-gray-200 bg-gray-100 text-[10px] text-gray-400">×</span>Unavailable</span>
+          <span className="inline-flex items-center gap-2"><span className="h-4 w-4 rounded border border-amber-200 bg-amber-50" />Held by another guest</span>
+          <span className="inline-flex items-center gap-2"><span className="h-4 w-4 rounded bg-[var(--bms-primary)]" />Selected</span>
+        </div>
+
+        <div className="bms-surface overflow-hidden px-3 py-7 sm:px-6 sm:py-9">
+          {Object.keys(groupedRows).length === 0 ? (
+            <p className="py-8 text-center text-sm text-gray-500">No seat layout is available for this show.</p>
+          ) : (
+            <div className="space-y-8">
+              {Object.entries(groupedRows).map(([type, { price, rows }]) => (
+                <section key={type} aria-label={`${type} seats, ₹${price} each`}>
+                  <div className="mb-4 flex flex-wrap items-baseline justify-center gap-x-2">
+                    <h3 className="text-sm font-extrabold uppercase tracking-wide text-gray-800">{type}</h3>
+                    <span className="text-xs font-semibold text-gray-500">₹{Number(price).toLocaleString("en-IN")} per seat</span>
+                  </div>
+                  <div className="scrollbar-hide w-full overflow-x-auto pb-2">
+                    <div className="mx-auto w-max space-y-2">
                       {rows.map((rowObj) => (
-                        <div key={rowObj.row} className="flex items-center">
-                          <div className="w-6 text-right mr-2 text-sm text-gray-600">
-                            {rowObj.row}
-                          </div>
-                          <div className="flex flex-wrap gap-1">
-                            {rowObj.seats.map((seat, i) => (
+                        <div key={rowObj.row} className="flex items-center gap-2">
+                          <span className="w-5 shrink-0 text-right text-xs font-bold text-gray-400">{rowObj.row}</span>
+                          <div className="flex gap-1">
+                            {rowObj.seats.map((seat) => (
                               <Seat
-                                key={i}
+                                key={`${rowObj.row}${seat.number}`}
                                 seat={seat}
                                 row={rowObj.row}
                                 selectedSeats={selectedSeats}
@@ -193,30 +239,27 @@ const SeatLayout = () => {
                               />
                             ))}
                           </div>
+                          <span className="w-5 text-xs font-bold text-gray-400">{rowObj.row}</span>
                         </div>
                       ))}
                     </div>
                   </div>
-                ))}
-              </div>
-            )}
-
-            <div className="flex justify-center mt-5">
-              <img
-                src={screenImg} // or "/screen.png" if in public
-                alt="Screen"
-                className="w-[300px] md:w-[400px] object-contain opacity-80"
-              />
+                </section>
+              ))}
             </div>
+          )}
+
+          <div className="mt-10 flex flex-col items-center" aria-label="Cinema screen">
+            <img src={screenImg} alt="Cinema screen" className="w-full max-w-[420px] object-contain opacity-80" />
+            <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.24em] text-gray-400">Screen this way</p>
           </div>
         </div>
-
-        {/* Fixed Footer */}
-        <div className="fixed bottom-0 left-0 w-full h-[100px] bg-white border-t border-gray-200 py-4 px-4 z-10">
-          <Footer isSelected={isSelectedSeats} selectedSeats={selectedSeats} showData={showData} state={location}  />
-        </div>
       </div>
-    </>
+
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200 bg-white/95 px-3 py-2 shadow-[0_-8px_28px_rgba(20,20,30,0.08)] backdrop-blur-md">
+        <Footer isSelected={isSelectedSeats} selectedSeats={selectedSeats} showData={showData} state={location} />
+      </div>
+    </main>
   );
 };
 

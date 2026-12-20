@@ -1,26 +1,20 @@
-import React from 'react'
-import MovieCard from './MovieCard'
+import MovieCard from "./MovieCard";
 
-const MovieList = ({allMovies = []}) => {
-
+const MovieList = ({ allMovies = [] }) => {
   return (
-    <div className='w-full p-4'>
-        <div className='flex justify-between items-center bg-white px-6 py-6 rounded mb-6'>
-            <h3 className='font-semibold text-xl'>Movies</h3>
-        </div>    
-
-        <div className='flex flex-wrap gap-6'>
-            {allMovies.length === 0 ? (
-                <p className="text-gray-500">No movies found.</p>
-            ) : (
-                allMovies.map((movie, i) => (
-                    <MovieCard key={i} movie={movie} />
-                ))
-            )}
+    <>
+      {allMovies.length === 0 ? (
+        <div className="bms-surface px-6 py-12 text-center">
+          <p className="text-lg font-semibold text-gray-800">No movies found</p>
+          <p className="mt-2 text-sm text-gray-500">Try another search or clear the language filters.</p>
         </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4">
+          {allMovies.map((movie) => <MovieCard key={movie._id} movie={movie} className="w-full" />)}
+        </div>
+      )}
+    </>
+  );
+};
 
-    </div>
-  )
-}
-
-export default MovieList
+export default MovieList;

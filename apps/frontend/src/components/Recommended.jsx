@@ -1,13 +1,10 @@
-import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getRecommendedMovies } from "../apis";
 import { useNavigate } from "react-router-dom";
-import fallbackPoster from "../assets/bookMyScreen.png";
+import MovieCard from "./movies/MovieCard";
 
 const Recommended = () => {
-
   const navigate = useNavigate();
-  // API CALL
   const { data: movies = [], isError, isLoading, isFetching, refetch } = useQuery({
     queryKey: ["recommendedMovies"],
     queryFn: async () => {
@@ -20,76 +17,50 @@ const Recommended = () => {
     retry: 1,
   });
 
-  if (isLoading) {
-    return <p className="py-8 text-center text-gray-500">Loading recommended movies...</p>;
-  }
-  if (isError) {
-    return (
-      <p role="alert" className="py-8 text-center text-red-600">
-        Could not load recommended movies.
-        <button
-          type="button"
-          disabled={isFetching}
-          onClick={() => refetch()}
-          className="ml-2 underline disabled:opacity-60"
-        >
-          Retry
-        </button>
-      </p>
-    );
-  }
-
   return (
-    <div className="w-full py-6 bg-white">
-      <div className="max-w-screen-xl mx-auto px-4">
-        <div className="items-center flex justify-between mb-4">
-          <h2 className="text-2xl font-semibold">Recommende Movies</h2>
+    <section className="bms-section bg-white" aria-labelledby="recommended-title">
+      <div className="bms-page-width">
+        <div className="bms-section-heading">
+          <div>
+            <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[var(--bms-primary)]">Picked for movie lovers</p>
+            <h2 id="recommended-title" className="bms-section-title">Recommended movies</h2>
+            <p className="bms-section-subtitle">A selection of the most loved titles right now.</p>
+          </div>
           <button
             type="button"
             onClick={() => navigate("/movies")}
-            className="text-md text-red-500 hover:underline font-medium"
+            className="bms-button-secondary shrink-0 text-sm"
           >
-            See All
+            Explore all
           </button>
         </div>
 
-        <div
-          className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4
-             xl:grid-cols-5 gap-4"
-        >
-          {movies.length === 0 ? (
-            <p className="text-gray-500">No recommended movies are available.</p>
-          ) : movies.map((movie, i) => (
-            <button type="button" key={movie._id || i} onClick={() => movie._id && navigate(`/movies/${movie._id}/ticket`)} className="rounded overflow-hidden text-left">
-              <div className="relative">
-                <img
-                  src={movie.posterUrl}
-                  alt={movie.title}
-                  onError={(event) => {
-                    event.currentTarget.onerror = null;
-                    event.currentTarget.src = fallbackPoster;
-                  }}
-                  className="w-full h-[300px] object-cover rounded"
-                />
+        {isLoading ? (
+          <div className="scrollbar-hide flex gap-5 overflow-x-auto pb-5" aria-label="Loading recommended movies">
+            {Array.from({ length: 5 }, (_, index) => (
+              <div key={index} className="w-[158px] shrink-0 sm:w-[190px]" aria-hidden="true">
+                <div className="bms-skeleton aspect-[2/3] rounded-2xl" />
+                <div className="bms-skeleton mt-3 h-4 w-4/5 rounded" />
+                <div className="bms-skeleton mt-2 h-3 w-2/3 rounded" />
               </div>
-              <div
-                className="bg-black text-white text-sm px-2 py-1 flex items-center
-              justify-between "
-              >
-                <span>⭐ {movie.rating}/10</span>
-                <span>{movie.votes} Votes</span>
-              </div>
-              <div className="px-2 py-1">
-                <h3 className="font-semibold text-lg">{movie.title}</h3>
-                <p className="text-md text-gray-500">
-                  {(movie.genre || []).join(" | ")}
-                </p>
-              </div>
+            ))}
+          </div>
+        ) : isError ? (
+          <div role="alert" className="bms-surface flex flex-col items-start gap-3 p-6 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-gray-600">Could not load recommended movies. Please try again.</p>
+            <button type="button" disabled={isFetching} onClick={() => refetch()} className="bms-button-secondary text-sm disabled:opacity-60">
+              {isFetching ? "Retrying..." : "Retry"}
             </button>
-          ))}
+          </div>
+        ) : movies.length === 0 ? (
+          <p className="bms-surface px-5 py-8 text-center text-sm text-gray-500">No recommended movies are available right now.</p>
+        ) : (
+          <div className="scrollbar-hide flex gap-5 overflow-x-auto px-1 pb-5" aria-label="Recommended movies">
+            {movies.map((movie) => <MovieCard key={movie._id} movie={movie} className="w-[158px] sm:w-[190px]" />)}
+          </div>
+        )}
         </div>
-      </div>
-    </div>
+    </section>
   );
 };
 

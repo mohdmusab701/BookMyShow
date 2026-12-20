@@ -4,6 +4,7 @@ import { useSeatContext } from "../../context/SeatContext";
 import { socket } from "../../utils/socket";
 import toast from "react-hot-toast";
 import { useAuth } from "../../context/AuthContext";
+import { calculateTotalPrice } from "../../utils";
 
 const Footer = ({ isSelected, selectedSeats, showData, state }) => {
   const navigate = useNavigate();
@@ -25,6 +26,7 @@ const Footer = ({ isSelected, selectedSeats, showData, state }) => {
   const [isLocking, setIsLocking] = useState(false);
   const loginPromptedRef = useRef(false);
   const lockRequestRef = useRef(null);
+  const { total, valid } = calculateTotalPrice(selectedSeats, showData?.seatLayout);
 
   const handleNavigateToCheckout = () => {
     if (!showData?._id || selectedSeats.length === 0) {
@@ -153,43 +155,26 @@ const Footer = ({ isSelected, selectedSeats, showData, state }) => {
   ]);
 
   return (
-    <>
+    <div className="bms-page-width flex min-h-[60px] items-center justify-between gap-3">
       {isSelected ? (
-        <div className="bg-white py-3 px-6 flex items-center justify-between z-10">
-            <p className="text-gray-700 font-medium text-base">{selectedSeats.length} Seat{selectedSeats.length !== 1 ? 's' : ''} Selected</p>
-            <button
-              type="button"
-              onClick={handleNavigateToCheckout}
-              disabled={isLocking}
-              className="bg-black cursor-pointer text-white px-6 py-2 rounded-lg font-semibold disabled:opacity-60"
-            >
-              {isLocking ? "Reserving..." : auth ? "Proceed" : "Login to proceed"}
-            </button>
-        </div>
-      ) : (
-        <div className="flex flex-col items-center">
-          <p className="text-xs font-bold text-purple-600 tracking-wider">
-            SCREEN THIS WAY
-          </p>
-          <div className="flex gap-4 text-xs mt-3">
-            <div className="flex items-center gap-1">
-              <div className="w-3 h-3 border rounded-[4px]"></div>
-              <p>Available</p>
-            </div>
-            <div className="flex items-center gap-1">
-              <div className="w-3 h-3 bg-gray-200 border rounded-[4px] flex items-center justify-center">
-                <small className="-mt-1">x</small>
-              </div>
-              Occupied
-            </div>
-            <div className="flex items-center gap-1">
-              <div className="w-3 h-3 bg-purple-600 rounded-[4px]"></div>
-              Selected
-            </div>
+        <>
+          <div className="min-w-0">
+            <p className="font-bold text-gray-900">{selectedSeats.length} {selectedSeats.length === 1 ? "seat" : "seats"} selected</p>
+            <p className="mt-1 truncate text-xs text-gray-500">Estimated total: {valid ? `₹${total.toLocaleString("en-IN")}` : "Seat price unavailable"}</p>
           </div>
-        </div>
+          <button
+            type="button"
+            onClick={handleNavigateToCheckout}
+            disabled={isLocking || !valid}
+            className="bms-button-primary min-h-11 shrink-0 rounded-xl px-4 text-sm sm:px-6"
+          >
+            {isLocking ? "Reserving..." : !auth || !user?.activateUser ? "Sign in to continue" : "Continue"}
+          </button>
+        </>
+      ) : (
+        <p className="w-full text-center text-sm font-medium text-gray-500">Select available seats to see your booking total.</p>
       )}
-    </>
+    </div>
   );
 };
 

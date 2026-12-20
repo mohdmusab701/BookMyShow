@@ -1,45 +1,32 @@
-import { useState } from "react";
-import TheaterTimings from "../components/movies/TheaterTimings";
 import { useQuery } from "@tanstack/react-query";
-import { getMovieById } from "../apis/index";
+import { useState } from "react";
+import { FaCalendarAlt, FaClock, FaStar } from "react-icons/fa";
+import { FiShare2 } from "react-icons/fi";
 import { useParams } from "react-router-dom";
 import toast from "react-hot-toast";
-
-// const movie = {
-//   id: 4,
-//   title: "F1: The Movie",
-//   genre: ["Action", "Drama", "Sports"],
-//   rating: 9.5,
-//   votes: "6.8K",
-//   img: m4,
-//   languages: ["English", "Hindi", "Tamil", "Telugu"],
-//   format: ["2D", "3D", "IMAX 3D"],
-//   certification: "UA16+",
-//   duration: "2h 24m",
-//   releaseDate: "2023-09-15",
-//   description: `F1: The Movie is a thrilling documentary that takes you behind the scenes of the high-octane world of Formula 1 racing. Directed by the acclaimed filmmaker, this movie offers an in-depth look at the 2023 Formula 1 season, showcasing the intense competition, cutting-edge technology, and the personal stories of the drivers and teams. With breathtaking footage from some of the most iconic circuits around the globe, F1: The Movie captures the speed, precision, and drama that define this exhilarating sport. Whether you're a die-hard F1 fan or new to the world of motorsport, this film promises an unforgettable cinematic experience that celebrates the passion and dedication of everyone involved in Formula 1.`,
-// };
+import { getMovieById } from "../apis/index";
+import TheaterTimings from "../components/movies/TheaterTimings";
+import fallbackPoster from "../assets/bookMyScreen.png";
 
 const MovieDetails = () => {
-
   const { id } = useParams();
-  const [selectedFormat, setSelectedFormat] = useState("All formats");
+  const [posterFailed, setPosterFailed] = useState(false);
 
   const { data: movie, isLoading, isError, isFetching, refetch } = useQuery({
-    queryKey : ["movie", id],
-    queryFn : async () => {
+    queryKey: ["movie", id],
+    queryFn: async () => {
       const response = await getMovieById(id);
       if (!response.data?.movie) {
         throw new Error("The movie details response was invalid.");
       }
-      return response;
+      return response.data.movie;
     },
     retry: 1,
-  })
+  });
 
   const handleShare = async () => {
     const shareData = {
-      title: movie?.data?.movie?.title || "BookMyScreen",
+      title: movie?.title || "BookMyScreen",
       url: window.location.href,
     };
     try {
@@ -59,140 +46,122 @@ const MovieDetails = () => {
   };
 
   if (isLoading) {
-    return <p className="py-12 text-center text-gray-500">Loading movie details...</p>;
-  }
-  if (isError || !movie?.data?.movie) {
     return (
-      <p role="alert" className="py-12 text-center text-red-600">
-        Could not load this movie.{" "}
-        <button
-          type="button"
-          disabled={isFetching}
-          onClick={() => refetch()}
-          className="underline disabled:opacity-60"
-        >
-          Retry
-        </button>
-      </p>
+      <main className="bms-page-width py-10" aria-label="Loading movie details">
+        <div className="bms-skeleton h-[380px] rounded-[28px]" />
+        <div className="bms-skeleton mt-8 h-8 w-64 rounded" />
+        <div className="bms-skeleton mt-5 h-28 rounded-2xl" />
+      </main>
     );
   }
-  
+
+  if (isError || !movie) {
+    return (
+      <main className="bms-page-width py-16">
+        <div role="alert" className="bms-surface flex flex-col items-center gap-3 p-8 text-center">
+          <h1 className="text-xl font-bold">Could not load this movie</h1>
+          <p className="text-sm text-gray-500">The movie details are temporarily unavailable.</p>
+          <button type="button" disabled={isFetching} onClick={() => refetch()} className="bms-button-secondary text-sm disabled:opacity-60">
+            {isFetching ? "Retrying..." : "Try again"}
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  const image = posterFailed ? fallbackPoster : movie.posterUrl || fallbackPoster;
+  const releaseDateValue = movie.releaseDate ? new Date(movie.releaseDate) : null;
+  const releaseDate = releaseDateValue && Number.isFinite(releaseDateValue.getTime())
+    ? new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(releaseDateValue)
+    : null;
+  const genres = Array.isArray(movie.genre) ? movie.genre : [];
+  const languages = Array.isArray(movie.languages) ? movie.languages : [];
+  const formats = Array.isArray(movie.format) ? movie.format : [];
+  const rating = Number(movie.rating);
+
   return (
-    <>
-      {/* MovieDetails Section */}
-      <div
-        className="relative text-white font-sans px-4 py-10"
-        style={{
-          backgroundImage: `url(${movie?.data.movie.posterUrl})`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-        }}
-      >
-        {/* Overlay for darkness */}
-        <div className="absolute inset-0 bg-black opacity-70"></div>
-        {/* Actual Content */}
-        <div className="relative z-10 max-w-7xl mx-auto flex flex-col lg:flex-row gap-10">
-          {/* Poster */}
-          <div>
+    <main className="min-h-screen bg-[var(--bms-background)]">
+      <section className="relative isolate overflow-hidden bg-[#18181d] text-white">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 scale-110 bg-cover bg-center opacity-30 blur-2xl"
+          style={{ backgroundImage: `url("${image}")` }}
+        />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#141419] via-[#18181d]/95 to-[#18181d]/65" />
+
+        <div className="bms-page-width relative grid gap-8 py-9 sm:py-12 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-center lg:gap-12 lg:py-14">
+          <div className="mx-auto w-44 overflow-hidden rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.35)] sm:w-56 lg:mx-0 lg:w-full">
             <img
-              src={movie?.data.movie.posterUrl}
-              alt={movie?.data.movie.title}
-              className="rounded-xl w-52 shadow-xl"
+              src={image}
+              onError={() => setPosterFailed(true)}
+              alt={`${movie.title} poster`}
+              className="aspect-[2/3] w-full object-cover"
             />
           </div>
-          {/* Details */}
-          <div className="flex flex-col justify-start flex-1">
-            <h1 className="text-4xl font-bold mb-4">{movie?.data.movie.title}</h1>
 
-            <div className="flex items-center gap-4 mb-3">
-              <div className="bg-[#3a3a3a] px-4 py-2 rounded-md flex items-center gap-2 text-sm">
-                <span className="text-pink-500 font-bold">
-                  ★ {movie?.data.movie.rating}
-                </span>
-                <span className="text-gray-300">{movie?.data.movie.votes} Votes</span>
+          <div className="min-w-0">
+            <div className="mb-4 flex flex-wrap items-center gap-2">
+              {movie.certification && <span className="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold">{movie.certification}</span>}
+              {formats.map((format) => (
+                <span key={format} className="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-medium text-white/85">{format}</span>
+              ))}
+            </div>
+
+            <div className="flex items-start justify-between gap-4">
+              <h1 className="text-3xl font-extrabold tracking-[-0.05em] sm:text-4xl lg:text-5xl">{movie.title}</h1>
+              <button
+                type="button"
+                onClick={handleShare}
+                aria-label="Share movie"
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/20 bg-white/10 text-lg transition hover:bg-white/20"
+              >
+                <FiShare2 aria-hidden="true" />
+              </button>
+            </div>
+
+            {Number.isFinite(rating) && rating > 0 && (
+              <div className="mt-5 inline-flex items-center gap-3 rounded-xl border border-white/10 bg-white/10 px-4 py-3">
+                <FaStar aria-hidden="true" className="text-amber-400" />
+                <span className="font-bold">{rating.toFixed(1)} / 10</span>
+                {movie.votes ? <span className="text-sm text-white/65">{Number(movie.votes).toLocaleString()} votes</span> : null}
               </div>
+            )}
+
+            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-3 text-sm text-white/75">
+              {movie.duration && <span className="inline-flex items-center gap-2"><FaClock aria-hidden="true" className="text-white/50" />{movie.duration}</span>}
+              {releaseDate && <span className="inline-flex items-center gap-2"><FaCalendarAlt aria-hidden="true" className="text-white/50" />{releaseDate}</span>}
+              {languages.length > 0 && <span>{languages.join(" · ")}</span>}
             </div>
 
-            <div className="flex items-center gap-3 text-sm mb-4">
-              <span className="bg-[#3a3a3a] px-3 py-1 rounded">
-                {movie?.data.movie.format.join(", ")}
-              </span>
-              <span className="bg-[#3a3a3a] px-3 py-1 rounded">
-                {movie?.data.movie.languages.join(", ")}
-              </span>
-            </div>
+            {genres.length > 0 && (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {genres.map((genre) => <span key={genre} className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-white/85">{genre}</span>)}
+              </div>
+            )}
 
-            <p className="text-sm text-gray-300 mb-4">
-              {movie?.data.movie.duration} • {movie?.data.movie.genre.join(", ")} •{" "}
-              {movie?.data.movie.certification} • {movie?.data.movie.releaseDate}
-            </p>
+            {movie.description && (
+              <div className="mt-6 max-w-3xl">
+                <h2 className="text-sm font-bold uppercase tracking-[0.12em] text-white/60">About the movie</h2>
+                <p className="mt-2 line-clamp-4 text-sm leading-6 text-white/80 sm:line-clamp-none">{movie.description}</p>
+              </div>
+            )}
 
-            <div>
-              <h2 className="text-xl font-bold mb-2">About the movie</h2>
-              <p className="text-sm text-gray-50 leading-relaxed mb-4">
-                {movie?.data.movie.description}
-              </p>
-            </div>
-          </div>
-          {/* Share Button */}
-          <div className="absolute top-0 right-0">
-            <button
-              type="button"
-              onClick={handleShare}
-              className="cursor-pointer bg-[#3a3a3a] px-4 py-2 rounded
-            text-sm flex items-center gap-2"
-            >
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M18 16.08c-.76 0-1.44.3-1.96.77l-7.13-4.21c.05-.25.09-.51.09-.78s-.03-.53-.09-.78l7.04-4.15c.54.5 1.25.81 2.05.81 1.66 0 3-1.34 3-3S19.66 2 18 2s-3 1.34-3 3c0 .27.04.52.09.78L7.91 9.93C7.38 9.43 6.67 9.12 5.87 9.12 4.21 9.12 2.87 10.46 2.87 12.12s1.34 3 3 3c.8 0 1.51-.31 2.04-.81l7.13 4.21c-.06.24-.1.49-.1.75 0 1.66 1.34 3 3 3s3-1.34 3-3-1.34-3-3-3z" />
-              </svg>
-              Share
-            </button>
+            <a href="#showtimes" className="bms-button-primary mt-7 no-underline">
+              Book tickets
+            </a>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Show Timings */}
-
-      <div className="max-w-7xl mx-auto mt-8">
-        {/* Filters */}
-        <div className="flex flex-wrap items-center gap-2 mb-2">
-          {["All formats", "2D", "3D", "IMAX", "PVR PXL"].map((filter) => (
-            <button
-              type="button"
-              aria-pressed={selectedFormat === filter}
-              onClick={() => setSelectedFormat(filter)}
-              className="border border-gray-300 px-5 py-1 rounded-lg
-                    cursor-pointer text-sm hover:bg-gray-100"
-                    key={filter}
-            >
-              {filter}
-            </button>
-          ))}
+      <section id="showtimes" className="bms-page-width scroll-mt-36 py-9 sm:py-12" aria-labelledby="showtimes-title">
+        <div className="mb-6">
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[var(--bms-primary)]">Plan your visit</p>
+          <h2 id="showtimes-title" className="bms-section-title">Theatres and showtimes</h2>
+          <p className="bms-section-subtitle">Choose a date and a show near you.</p>
         </div>
-
-        <hr className="my-2 border-gray-200" />
-
-        {/* Avalability Status  */}
-        <div className="flex items-center gap-4 rounded-s-sm mb-1 py-2 text-sm px-8 bg-gray-200">
-          <span className="flex items-center gap-1">
-            <span className="w-2 h-2 mr-1 bg-black rounded-full inline-block"></span>
-            <small className="font-semibold text-gray-500">Available</small>
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="w-2 h-2 mr-1 font-semibold bg-yellow-400 rounded-full inline-block"></span>
-            <small className="font-semibold text-gray-500">Filling fast</small>
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="w-2 h-2 mr-1 font-semibold bg-red-400 rounded-full inline-block"></span>
-            <small className="font-semibold text-gray-500"> Almost full</small>
-          </span>
-        </div>
-
-        {/* Theatres and Timings */}
-          <TheaterTimings movieId={id} formatFilter={selectedFormat} />
-      </div>
-    </>
+        <TheaterTimings movieId={id} />
+      </section>
+    </main>
   );
 };
 

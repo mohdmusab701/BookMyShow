@@ -1,6 +1,6 @@
-import React from "react";
+import { useCallback, useEffect } from "react";
 import { IoClose } from "react-icons/io5";
-import mainWhiteLogo from "../../assets/main-icon-white.png"; // Adjust the path
+import mainWhiteLogo from "../../assets/main-icon-white.png";
 import { useAuth } from "../../context/AuthContext";
 import StepEmail from "../auth/StepEmail";
 import StepOTP from "../auth/StepOTP";
@@ -18,52 +18,75 @@ const SignInModel = () => {
   const { pendingBooking, setPendingBooking } = useSeatContext();
 
   const Step = steps[step];
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     if (pendingBooking?.continueToPayment) {
       setPendingBooking(null);
     }
     toggleModal();
-  };
+  }, [pendingBooking?.continueToPayment, setPendingBooking, toggleModal]);
 
   const onNext = () => {
     setStep(step + 1);
   };
 
+  useEffect(() => {
+    if (!showModal) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") handleClose();
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [showModal, handleClose]);
+
   if (!showModal) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-opacity-50 backdrop-blur-xs">
-      <div className="w-[90%] h-[620px] max-w-xl bg-white rounded-3xl shadow-lg animate-fadeIn overflow-hidden">
-        {/* Top Header Section */}
-        <div
-          className="bg-gradient-to-r from-gray-800 to-[#f74565] text-white px-6
-            py-8 h-[300px] relative items-center flex flex-col justify-center "
-        >
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-sm"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) handleClose();
+      }}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="signin-title"
+        className="my-auto max-h-[min(92vh,720px)] w-full max-w-md overflow-y-auto rounded-[24px] bg-white shadow-2xl animate-fadeIn"
+      >
+        <div className="relative overflow-hidden bg-[#19191f] px-6 pb-6 pt-7 text-center text-white">
+          <div aria-hidden="true" className="bms-dot-pattern absolute inset-0 opacity-30" />
+          <div aria-hidden="true" className="absolute -right-10 -top-20 h-48 w-48 rounded-full bg-[var(--bms-primary)]/30 blur-3xl" />
           <button
             type="button"
             onClick={handleClose}
             aria-label="Close sign-in"
-            className="absolute top-4 right-4"
+            className="absolute right-4 top-4 z-10 grid h-9 w-9 place-items-center rounded-full bg-white/10 transition hover:bg-white/20"
           >
-            <IoClose className="text-4xl" />
+            <IoClose className="text-2xl" />
           </button>
           <img
             src={mainWhiteLogo}
-            alt="bookMyScreen"
-            className="mx-auto h-24 mb-2"
+            alt="BookMyScreen"
+            className="relative mx-auto mb-2 h-12"
           />
-          <p className="text-md text-white -mt-2">Where movies meet magic.</p>
+          <h1 id="signin-title" className="relative text-lg font-bold">Welcome to BookMyScreen</h1>
+          <p className="relative mt-1 text-sm text-white/65">Sign in to continue to your tickets.</p>
         </div>
 
-        <div>
+        <div className="px-1 pb-1">
           {pendingBooking?.continueToPayment && (
-            <p className="px-8 pt-5 text-center text-sm font-medium text-gray-700" role="status">
+            <p className="mx-7 mt-5 rounded-xl bg-rose-50 px-4 py-3 text-center text-sm font-medium text-rose-800" role="status">
               Please log in to continue with your booking.
             </p>
           )}
-          <Step onNext={onNext} />
+          {Step ? <Step onNext={onNext} /> : null}
         </div>
-      </div>
+      </section>
     </div>
   );
 };

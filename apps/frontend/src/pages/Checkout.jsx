@@ -1,10 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import Header from "../components/seat-layout/Header";
 import dayjs from "dayjs";
+import customParseFormat from "dayjs/plugin/customParseFormat";
 import { calculateTotalPrice, groupSeatsByType } from "../utils";
-import { FaInfoCircle } from "react-icons/fa";
-import { BiSolidOffer } from "react-icons/bi";
-import { CiCircleQuestion, CiUser } from "react-icons/ci";
+import { FiClock, FiInfo, FiShield, FiUser } from "react-icons/fi";
 import { useAuth } from "../context/AuthContext";
 import { useLocation } from "../context/LocationContext";
 import { useSeatContext } from "../context/SeatContext";
@@ -14,6 +13,9 @@ import { razorPayScript } from "../utils/constants";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { bookShow, createOrderRazorpay, getShowById, verifyPaymentRazorpay } from "../apis/index";
 import { socket  } from "../utils/socket";
+import fallbackPoster from "../assets/bookMyScreen.png";
+
+dayjs.extend(customParseFormat);
 
 function loadScript(src) {
   if (window.Razorpay) {
@@ -393,143 +395,113 @@ const Checkout = () => {
 
 
   return (
-    <div className="min-h-screen w-full bg-white">
+    <div className="min-h-screen w-full bg-[var(--bms-background)]">
       <Header type="checkout" />
 
-      <div className="max-w-6xl mx-auto px-4 py-6">
-        <p className="text-red-500 text-center mb-3 text-lg border rounded-[14px] border-dashed py-2 font-semibold">
-          Time left: {String(Math.floor(timeLeft / 60)).padStart(2, "0")}:
-          {String(timeLeft % 60).padStart(2, "0")}
-        </p>
-        <div className="flex flex-col lg:flex-row gap-6">
-          {/* Left Section */}
-          <div className="flex-1 space-y-4">
-            {/* Movie Details */}
-            <div className="flex gap-4">
+      <main className="bms-page-width py-7 sm:py-10">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[var(--bms-primary)]">Almost there</p>
+            <h1 className="text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl">Review your booking</h1>
+          </div>
+          <div className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold ${
+            timeLeft < 60 ? "border-red-200 bg-red-50 text-red-700" : "border-amber-200 bg-amber-50 text-amber-800"
+          }`} role="timer" aria-label={`${Math.floor(timeLeft / 60)} minutes and ${timeLeft % 60} seconds remaining`}>
+            <FiClock aria-hidden="true" />
+            {String(Math.floor(timeLeft / 60)).padStart(2, "0")}:{String(timeLeft % 60).padStart(2, "0")} left
+          </div>
+        </div>
+
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="space-y-5">
+            <section className="bms-surface flex items-center gap-4 p-5 sm:p-6">
               <img
-                src={showData?.movie.posterUrl}
-                alt={showData?.movie.title}
-                className="w-[60px] h-[90px] rounded object-cover"
+                src={showData?.movie?.posterUrl || fallbackPoster}
+                alt={showData?.movie?.title ? `${showData.movie.title} poster` : "Movie poster"}
+                onError={(event) => {
+                  event.currentTarget.onerror = null;
+                  event.currentTarget.src = fallbackPoster;
+                }}
+                className="h-24 w-16 shrink-0 rounded-xl bg-gray-100 object-cover sm:h-28 sm:w-[76px]"
               />
-              <div>
-                <h3 className="font-semibold text-lg">
-                  {showData?.movie.title}
-                </h3>
-                <p className="text-sm text-gray-600">
-                  {showData?.movie.certification} •{" "}
-                  {showData?.movie.languages.join(", ")} •{" "}
-                  {showData?.movie.format.join(", ")}
+              <div className="min-w-0">
+                <h2 className="truncate text-lg font-bold text-gray-900 sm:text-xl">{showData?.movie?.title}</h2>
+                <p className="mt-1 text-xs text-gray-500">
+                  {[showData?.movie?.certification, ...(showData?.movie?.languages || []), ...(showData?.format ? [showData.format] : [])].filter(Boolean).join(" · ")}
                 </p>
-                <p className="text-sm text-gray-600">
-                  {showData?.theater.name}, {showData?.theater.city},{" "}
-                  {showData?.theater.state}
+                <p className="mt-2 text-sm font-medium text-gray-700">
+                  {[showData?.theater?.name, showData?.theater?.city, showData?.theater?.state].filter(Boolean).join(", ")}
                 </p>
               </div>
-            </div>
-            {/* Show Details */}
-            <div className="border border-gray-200 rounded-[24px] px-6 py-5">
-              <p className="text-md font-medium border-b pb-5 border-gray-200">
-                {dayjs(showData?.date, "DD-MM-YYYY")
-                  .format("D MMMM YYYY")
-                  .split(" ")
-                  .slice(0, 2)
-                  .join(" ")}{" "}
-                &nbsp;•{" "}
-                <span className="font-semibold">{showData?.startTime}</span>
-              </p>
-              <div className="flex items-center justify-between mt-4 mb-4">
+            </section>
+
+            <section className="bms-surface p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-4">
+                <h2 className="font-bold text-gray-900">Show details</h2>
+                <span className="text-sm font-semibold text-gray-700">
+                  {showData?.date ? dayjs(showData.date, "DD-MM-YYYY").format("ddd, D MMM YYYY") : ""}
+                  {showData?.startTime ? ` · ${showData.startTime}` : ""}
+                </span>
+              </div>
+              <div className="flex flex-col justify-between gap-4 pt-4 sm:flex-row sm:items-start">
                 <div>
-                  <p className="text-md mt-2 font-semibold">
-                    {selectedSeats.length} ticket
-                  </p>
-                  <div className="text-sm text-gray-500">
-                    <span className="font-medium">
-                      {groupSeatsByType(selectedSeats).map(
-                        ({ type, seats }) => (
-                          <p key={type} className="font-medium">
-                            {type} - {seats.join(", ")}
-                          </p>
-                        ),
-                      )}
-                    </span>
+                  <p className="font-semibold text-gray-800">{selectedSeats.length} {selectedSeats.length === 1 ? "ticket" : "tickets"}</p>
+                  <div className="mt-2 space-y-1 text-sm text-gray-500">
+                    {groupSeatsByType(selectedSeats).map(({ type, seats }) => (
+                      <p key={type}><span className="font-medium text-gray-700">{type}</span> · {seats.join(", ")}</p>
+                    ))}
                   </div>
                 </div>
-                <p className="text-md font-semibold mt-2">
-                  <span className="text-gray-700">₹</span>
-                  {base}
-                </p>
+                <p className="font-bold text-gray-900">₹{base.toLocaleString("en-IN")}</p>
               </div>
-            </div>
+            </section>
 
-            {/* Cancellation Notice */}
-            <div className="bg-white border rounde-[24px] border-gray-200 text-yellow-800 text-sm px-6 py-5 tracking-wide">
-              <span className="font-medium flex items-center gap-2">
-                <FaInfoCircle size={24} /> No cancellation or refund available
-                after payment.
-              </span>
-            </div>
-
-            {/* Offers */}
-            <div className="flex items-center justify-between border rounded-[24px] border-gray-200 px-6 py-5">
-              <p className="font-medium text-sm flex items-center gap-2">
-                <BiSolidOffer size={20} /> Available Offers
-              </p>
-              <p className="text-sm text-center text-blue-600 font-medium">
-                View all offers
-              </p>
+            <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">
+              <FiInfo aria-hidden="true" className="mt-0.5 shrink-0 text-lg" />
+              <p className="leading-5">Please review your show and seats carefully. Cancellations and refunds are not available after payment.</p>
             </div>
           </div>
 
-          {/* Right Section */}
-          <div className="w-full lg:w-[300px] space-y-4">
-            <h4 className="font-medium text-gray-900 text-lg">
-              Payment Summary
-            </h4>
-            <div className="border border-gray-200 rounded-[24px] px-6 py-7 space-y-2">
-              <div className="flex justify-between text-md">
-                <span className="text-sm text-gray-500">Order amount</span>
-                <span>₹{base}</span>
+          <aside className="space-y-4 lg:sticky lg:top-6">
+            <section className="bms-surface p-5 sm:p-6">
+              <h2 className="text-lg font-bold text-gray-900">Payment summary</h2>
+              <div className="mt-5 space-y-3 text-sm">
+                <div className="flex justify-between gap-4 text-gray-500"><span>Tickets</span><span className="font-medium text-gray-800">₹{base.toLocaleString("en-IN")}</span></div>
+                <div className="flex justify-between gap-4 border-b border-gray-100 pb-4 text-gray-500"><span>Taxes &amp; fees (5%)</span><span className="font-medium text-gray-800">₹{tax.toLocaleString("en-IN")}</span></div>
+                <div className="flex justify-between gap-4 pt-1 text-base font-extrabold text-gray-900"><span>Total</span><span>₹{total.toLocaleString("en-IN")}</span></div>
               </div>
-              <div className="flex justify-between text-md pb-4">
-                <span className="font-semibold text-sm">Taxes & fees (5%)</span>
-                <span>₹{tax}</span>
-              </div>
-              <div className="flex justify-between text-md font-semibold border-t border-gray-200 pt-4">
-                <span>To be paid</span>
-                <span>₹{total}</span>
-              </div>
-            </div>
+            </section>
 
-            {/* User details */}
-            <h4 className="text-lg font-medium">Your details</h4>
-            <div className="border flex items-start gap-3 border-gray-200 rounded-[24px] px-6 py-7">
-              <CiUser size={24} />
-              <div className="-mt-1">
-                <p className="text-sm font-medium">{user?.name || "Log in to continue"}</p>
-                {user?.phone && <p className="text-sm text-gray-600">+91-{user.phone}</p>}
-                <p className="text-sm text-gray-600">{user?.email}</p>
-                <p className="text-sm text-gray-600">{location}</p>
-              </div>
-            </div>
+            <section className="bms-surface p-5">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-gray-900"><FiUser aria-hidden="true" /> Your details</h2>
+              {auth && user?.activateUser ? (
+                <div className="mt-3 space-y-1 text-sm text-gray-600">
+                  <p className="font-semibold text-gray-800">{user?.name}</p>
+                  {user?.email && <p className="break-all">{user.email}</p>}
+                  {user?.phone && <p>+91 {user.phone}</p>}
+                  <p>{location}</p>
+                </div>
+              ) : (
+                <p className="mt-2 text-sm leading-5 text-gray-500">You’ll be asked to sign in before payment. Your selected seats will be kept for this booking.</p>
+              )}
+            </section>
 
-            {/* Terms and button */}
-            <div className="border border-gray-200 rounded-[24px] px-6 py-5">
-              <p className="text-sm font-medium flex items-center gap-2">
-                <CiCircleQuestion size={24} /> Terms and conditions
-              </p>
+            <div className="flex items-center gap-2 px-1 text-xs leading-5 text-gray-500">
+              <FiShield aria-hidden="true" className="shrink-0 text-emerald-600" />
+              Payment is securely processed through Razorpay.
             </div>
 
             <button
               type="button"
               onClick={handleBookSeat}
               disabled={!validPrice || createOrderMutation.isPending || bookTicketMutation.isPending || paymentProcessing}
-              className="flex w-full justify-between items-center bg-black rounded-[24px] px-6 py-4 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+              className="bms-button-primary min-h-[58px] w-full justify-between rounded-2xl px-5 text-left"
             >
-              <p className="text-white font-bold">
-                {validPrice ? `₹${total}` : "Seats unavailable"}{" "}
-                {validPrice && <span className="text-xs font-medium">TOTAL</span>}
-              </p>
-              <p className="text-white font-medium">
+              <span className="font-bold">
+                {validPrice ? `₹${total.toLocaleString("en-IN")}` : "Seats unavailable"}
+                {validPrice && <span className="ml-1 text-[10px] font-semibold uppercase tracking-wide text-white/75">Total</span>}
+              </span>
+              <span className="text-sm">
                 {!auth || !user?.activateUser
                   ? "Log in to continue"
                   : retryBookingRequest
@@ -537,13 +509,13 @@ const Checkout = () => {
                     : retryPaymentResponse
                       ? "Retry payment verification"
                       : createOrderMutation.isPending || bookTicketMutation.isPending || paymentProcessing
-                  ? "Processing..."
-                  : "Proceed To Pay"}
-              </p>
+                        ? "Processing..."
+                        : "Proceed to pay"}
+              </span>
             </button>
-          </div>
+          </aside>
         </div>
-      </div>
+      </main>
     </div>
   );
 };

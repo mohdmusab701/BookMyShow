@@ -14,50 +14,48 @@ const StepAccountCreation = () => {
   }
 
   return (
-    <form onSubmit={handleActivateAccount} className="flex flex-col gap-3 px-10 py-6">
-      <h2 className="text-center text-lg font-semibold">Enter your account details</h2>
+    <form onSubmit={handleActivateAccount} className="flex flex-col gap-4 px-7 py-7 sm:px-9">
+      <h2 className="text-center text-xl font-bold tracking-tight">Finish setting up your account</h2>
       <p className="text-center text-sm text-gray-500">
-        If you don't have an account, we'll create one for you.
+        Add your name and phone number to continue.
       </p>
 
-    <div className="flex items-center border border-gray-300 rounded-md px-4 py-3">
+      <label htmlFor="account-name" className="text-sm font-semibold text-gray-700">Full name</label>
         <input
+          id="account-name"
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Enter your full name"
-          className="flex-grow outline-none text-base"
+          placeholder="Your full name"
+          className="-mt-3 h-12 rounded-xl border border-gray-200 bg-gray-50 px-4 text-base outline-none transition focus:border-rose-300 focus:bg-white focus:ring-4 focus:ring-rose-50"
           autoComplete="name"
           required
         />
-      </div>
-      <div className="flex items-center border border-gray-300 rounded-md px-4 py-3">
+      <label htmlFor="account-phone" className="text-sm font-semibold text-gray-700">Phone number</label>
         <input
+          id="account-phone"
           type="tel"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
-          placeholder="Enter your phone number"
-          className="flex-grow outline-none text-base"
+          placeholder="10-digit mobile number"
+          className="-mt-3 h-12 rounded-xl border border-gray-200 bg-gray-50 px-4 text-base outline-none transition focus:border-rose-300 focus:bg-white focus:ring-4 focus:ring-rose-50"
           inputMode="numeric"
           autoComplete="tel-national"
           pattern="[0-9]{10}"
           maxLength={10}
           required
         />
-      </div>
-
 
       <button
         type="submit"
         disabled={activateUserLoader}
-        className="w-full cursor-pointer text-white bg-black py-2 rounded-md text-lg hover:bg-gray-800 transition disabled:opacity-60"
+        className="bms-button-primary mt-1 w-full"
       >
-        {activateUserLoader ? "Saving..." : "Create Account"}
+        {activateUserLoader ? "Saving..." : "Continue"}
       </button>
 
-      <p className="text-[#c4c5c5] text-center m-auto text-[12px]">
-        By entering your email id, you're agreeing to our{" "}
-        Terms of Service and Privacy Policy. Thanks!
+      <p className="text-center text-xs leading-5 text-gray-400">
+        Your details are used to manage bookings on BookMyScreen.
       </p>
     </form>
   );

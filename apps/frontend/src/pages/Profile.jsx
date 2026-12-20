@@ -1,155 +1,112 @@
-import React, { useEffect } from "react";
-import { tabs } from "../utils/constants";
-import { IoIosLogOut, IoMdAdd } from "react-icons/io";
+import { useEffect, useState } from "react";
+import { IoIosLogOut } from "react-icons/io";
+import { FiCalendar, FiMail, FiPhone, FiUser } from "react-icons/fi";
+import { useNavigate, useParams } from "react-router-dom";
 import BookingHistory from "../components/profile/BookingHistory";
 import { useAuth } from "../context/AuthContext";
-import { useParams } from "react-router-dom";
+import { tabs } from "../utils/constants";
 
 const Profile = () => {
-
-  const { tab } = useParams();
-
-  useEffect(() => {
-    if(tab && tabs.includes(tab)) {
-      setActiveTab(tab);
-    }
-  },[tab])
-
-  const [activeTab, setActiveTab] = React.useState("profile");
+  const { id, tab } = useParams();
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState("profile");
   const { user, logoutRequest } = useAuth();
 
-  const handleLogout = () => {
-    logoutRequest();
-  }
+  useEffect(() => {
+    if (tab && tabs.includes(tab)) {
+      setActiveTab(tab);
+    }
+  }, [tab]);
+
+  const selectTab = (nextTab) => {
+    setActiveTab(nextTab);
+    navigate(`/profile/${id}/${nextTab}`);
+  };
 
   return (
-    <>
-      <div className="bg-[#e5e5e5]">
-        <div className="max-w-7xl mx-auto flex flex-wrap gap-6 py-2 text-sm font-medium">
-          {tabs.map((tab) => (
+    <main className="min-h-screen bg-[var(--bms-background)] pb-12">
+      <div className="border-b border-gray-200 bg-white">
+        <nav className="bms-page-width flex gap-6 overflow-x-auto" aria-label="Account sections">
+          {tabs.map((tabName) => (
             <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-              className={`pb-1 cursor-pointer ${
-                activeTab === tab
-                  ? "text-[#f74565]"
-                  : "text-gray-600 hove:text-black"
+              type="button"
+              key={tabName}
+              onClick={() => selectTab(tabName)}
+              aria-current={activeTab === tabName ? "page" : undefined}
+              className={`border-b-2 py-4 text-sm font-semibold capitalize transition ${
+                activeTab === tabName
+                  ? "border-[var(--bms-primary)] text-[var(--bms-primary)]"
+                  : "border-transparent text-gray-500 hover:text-gray-900"
               }`}
             >
-              {tab.toLocaleUpperCase()}
+              {tabName === "booking" ? "My bookings" : "Profile"}
             </button>
           ))}
-        </div>
+        </nav>
       </div>
 
-      <div className="min-h-screen py-10 px-4 bg-gray-100">
-        <div className="max-w-6xl mx-auto">
-          {/* Profile Section */}
-          {activeTab === "profile" && (
-            <>
-              {/* Headers */}
-              <div className="bg-gradient-to-r from-gray-800 to-[#f74565] rounded-t-md px-6 py-6 flex items-center gap-6 text-white">
-                <div className="relative w-20 h-20 border-4 border-white rounded-full flex items-center justify-center bg-white text-gray-600">
-                  <IoMdAdd size={24} />
+      <div className="bms-page-width py-8 sm:py-10">
+        {activeTab === "profile" ? (
+          <section aria-labelledby="profile-title" className="mx-auto max-w-4xl">
+            <div className="relative overflow-hidden rounded-[24px] bg-[#19191f] px-6 py-8 text-white sm:px-9 sm:py-10">
+              <div aria-hidden="true" className="bms-dot-pattern absolute inset-0 opacity-30" />
+              <div aria-hidden="true" className="absolute -right-20 -top-32 h-72 w-72 rounded-full bg-[var(--bms-primary)]/30 blur-3xl" />
+              <div className="relative flex flex-wrap items-center justify-between gap-5">
+                <div className="flex items-center gap-4">
+                  <span className="grid h-16 w-16 place-items-center rounded-full bg-white/10 text-2xl text-white">
+                    <FiUser aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-sm text-white/60">Welcome back</p>
+                    <h1 id="profile-title" className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">{user?.name || "Your account"}</h1>
+                  </div>
                 </div>
-                <div className="mt-2">
-                  <h2 className="text-2xl font-bold">Hi, {user?.name}</h2>
-                  <button type="button" onClick={handleLogout} className="underline cursor-pointer">
-                    <IoIosLogOut size={20} className="inline" /> Logout
-                  </button>
-                </div>
+                <button type="button" onClick={() => logoutRequest()} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/20 px-4 text-sm font-semibold text-white transition hover:bg-white/10">
+                  <IoIosLogOut aria-hidden="true" size={18} />
+                  Log out
+                </button>
+              </div>
+            </div>
+
+            <div className="bms-surface mt-5 p-6 sm:p-8">
+              <div className="mb-6">
+                <h2 className="text-lg font-bold">Account details</h2>
+                <p className="mt-1 text-sm text-gray-500">Contact details linked to your account.</p>
               </div>
 
-              {/* Account Details */}
-              <div className="bg-white px-6 py-6 rounded-b-md">
-                <h3 className="text-lg font-semibold mb-4">Account Details</h3>
-                <div className="mb-3 flex items-center justify-between">
-                  <p className="text-sm font-normal">Email Address</p>
-                  <div className="flex items-center gap-2">
-                    <span>{user?.email}</span>
-                    <span className="text-green-600 text-xs bg-green-100 px-2 rounded">
-                      Verified
-                    </span>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="rounded-2xl bg-gray-50 p-4">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
+                    <FiUser aria-hidden="true" /> Name
                   </div>
+                  <p className="mt-2 break-words font-semibold text-gray-800">{user?.name || "Not provided"}</p>
                 </div>
-                <div className="flex items-center justify-between">
-                  <p className="text-sm font-normal">Mobile Number</p>
-                  <div className="flex items-center gap-2">
-                    <span>+91-{user?.phone || 91222222222}</span>
-                    <span className="text-green-600 text-xs bg-green-100 px-2 rounded">
-                      Verified
-                    </span>
+                <div className="rounded-2xl bg-gray-50 p-4">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
+                    <FiMail aria-hidden="true" /> Email
                   </div>
+                  <p className="mt-2 break-words font-semibold text-gray-800">{user?.email || "Not provided"}</p>
                 </div>
-              </div>
-
-              {/* Personal Details */}
-              <div className="bg-white p-6 mt-4 rounded-md">
-                <h3 className="text-lg font-semibold mb-4">Personal Details</h3>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-sm font-normal">Name</label>
-                    <input
-                      type="text"
-                      value={user?.name}
-                      readOnly
-                      className="w-full mt-1 border border-gray-200 rounded-lg px-3 py-2 "
-                    />
+                <div className="rounded-2xl bg-gray-50 p-4">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
+                    <FiPhone aria-hidden="true" /> Phone
                   </div>
-                  <div>
-                    <label className="text-sm font-normal">
-                      Birthday (Optional)
-                    </label>
-                    <input
-                      type="date"
-                      className="w-full mt-1 border border-gray-200 rounded-lg px-3 py-2 "
-                    />
+                  <p className="mt-2 break-words font-semibold text-gray-800">{user?.phone ? `+91 ${user.phone}` : "Not provided"}</p>
+                </div>
+                <div className="rounded-2xl bg-gray-50 p-4">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
+                    <FiCalendar aria-hidden="true" /> Account
                   </div>
-                  <div>
-                    <label className="text-sm font-normal">
-                      Identity (Optional)
-                    </label>
-                    <div className="flex gap-2 mt-1">
-                      <button
-                        className={`px-4 py-1 border border-gray-200 rounded-lg bg-white`}
-                      >
-                        Woman
-                      </button>
-                      <button
-                        className={`px-4 py-1 border border-gray-200 rounded-lg bg-white`}
-                      >
-                        Man
-                      </button>
-                    </div>
-                  </div>
-                  <div>
-                    <label className="text-sm font-normal">
-                      Married? (Optional)
-                    </label>
-                    <div className="flex gap-2 mt-1">
-                      <button
-                        className={`px-4 py-1 border border-gray-200 rounded-lg bg-white`}
-                      >
-                        Yes
-                      </button>
-                      <button
-                        className={`px-4 py-1 border border-gray-200 rounded-lg bg-white`}
-                      >
-                        No
-                      </button>
-                    </div>
-                  </div>
+                  <p className="mt-2 font-semibold text-gray-800">BookMyScreen member</p>
                 </div>
               </div>
-            </>
-          )}
-
-            {/* Bookings Section */}
-            {activeTab === "booking" && <BookingHistory />}
-        </div>
+            </div>
+          </section>
+        ) : (
+          <BookingHistory />
+        )}
       </div>
-    </>
+    </main>
   );
 };
 

@@ -1,42 +1,50 @@
-import {
-  FaFacebookF,
-  FaTwitter,
-  FaInstagram,
-  FaYoutube,
-  FaPinterestP,
-  FaLinkedinIn,
-} from "react-icons/fa";
+import { Link } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import mainLogo from "../../assets/main-icon-white.png";
 
 const Footer = () => {
-  return (
-    <footer className="bg-[#2b2b2b] text-gray-400 text-sm">
-      <div className="border-t border-gray-600 w-full" />
-      <div className="flex flex-col items-center py-6">
-        {/* Logo */}
-        <img src={mainLogo} alt="BookMyScreen Logo" className="w-28 mb-4" />
+  const { auth, user, toggleModal } = useAuth();
 
-        {/* Social Icons */}
-        <div className="flex space-x-4 mb-4 mx-auto">
-          <FaFacebookF className="w-8 h-8 p-2 rounded-full bg-gray-700 text-white" />
-          <FaTwitter className="w-8 h-8 p-2 rounded-full bg-gray-700 text-white" />
-          <FaInstagram className="w-8 h-8 p-2 rounded-full bg-gray-700 text-white" />
-          <FaYoutube className="w-8 h-8 p-2 rounded-full bg-gray-700 text-white" />
-          <FaPinterestP className="w-8 h-8 p-2 rounded-full bg-gray-700 text-white" />
-          <FaLinkedinIn className="w-8 h-8 p-2 rounded-full bg-gray-700 text-white" />
+  return (
+    <footer className="bg-[#17171c] text-gray-300">
+      <div className="bms-page-width grid gap-10 py-10 sm:grid-cols-[1.4fr_1fr_1fr] sm:py-14">
+        <div>
+          <Link to="/" aria-label="BookMyScreen home" className="inline-flex rounded-lg">
+            <img src={mainLogo} alt="BookMyScreen" className="mb-4 w-36 object-contain" />
+          </Link>
+          <p className="max-w-sm text-sm leading-6 text-gray-400">
+            Find a movie, choose your seats, and make your next outing memorable.
+          </p>
         </div>
 
-        {/* Copyright */}
-        <p className="text-center text-xs px-4 max-w-4xl">
-          Copyright 2025 © bookMyScreen Pvt Ltd. Ltd. All Rights Reserved.
-          <br />
-        </p>
-        <small>
-          The content and images used on this site are copyright protected and
-          copyrights vests with the respective owners. The usage of the content
-          and images on this website is intended to promote the works and no
-          endorsement of the artist shall be implied.
-        </small>
+        <div>
+          <h2 className="mb-4 text-sm font-bold text-white">Explore</h2>
+          <div className="flex flex-col items-start gap-3 text-sm text-gray-400">
+            <Link to="/movies" className="transition hover:text-white">Movies</Link>
+            <Link to="/#events" className="transition hover:text-white">Live experiences</Link>
+            {auth ? (
+              <Link to={`/profile/${user?._id}/booking`} className="transition hover:text-white">My bookings</Link>
+            ) : (
+              <button type="button" onClick={() => toggleModal()} className="transition hover:text-white">Sign in</button>
+            )}
+          </div>
+        </div>
+
+        <div>
+          <h2 className="mb-4 text-sm font-bold text-white">BookMyScreen</h2>
+          <p className="text-sm leading-6 text-gray-400">
+            Showtimes and availability are provided by participating theatres and may change.
+          </p>
+        </div>
+      </div>
+
+      <div className="border-t border-white/10">
+        <div className="bms-page-width flex flex-col gap-3 py-5 text-xs leading-5 text-gray-500 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} BookMyScreen. All rights reserved.</p>
+          <p className="max-w-3xl">
+            Movie artwork and other content remain the property of their respective owners.
+          </p>
+        </div>
       </div>
     </footer>
   );

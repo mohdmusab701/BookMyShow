@@ -1,16 +1,15 @@
-import React from 'react'
-import BannerSlider from '../components/shared/BannerSlider'
-import Recommended from '../components/Recommended'
-import LiveEvents from '../components/LiveEvents'
+import BannerSlider from "../components/shared/BannerSlider";
+import Recommended from "../components/Recommended";
+import LiveEvents from "../components/LiveEvents";
 
 const Home = () => {
   return (
-    <div>
-        <BannerSlider />
-        <Recommended />
-        <LiveEvents />
-    </div>
-  )
-}
+    <main className="min-h-screen">
+      <BannerSlider />
+      <Recommended />
+      <LiveEvents />
+    </main>
+  );
+};
 
-export default Home
+export default Home;

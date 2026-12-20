@@ -1,23 +1,32 @@
-import React from 'react'
-import { events } from '../utils/constants'
+import { events } from "../utils/constants";
 
 const LiveEvents = () => {
   return (
-    <div className='max-w-screen-xl mx-auto px-4 py-10'>
-        <h2 className='text-2xl font-semibold mb-6'>The Best Of Live Events</h2>
-        <div className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4'>
-            {events.map((event, i) => (
-                <div className='rounded-xl overflow-hidden relative group shadow-sm' key={i}>
-                    <img 
-                        src={event.img} 
-                        alt={event.title}
-                        className='w-full h-56 object-cover transition-transform duration-300 ease-in-out group-hover:scale-105'
-                    />
-                </div>
-            ))}
+    <section id="events" className="bms-section scroll-mt-36 bg-[var(--bms-background)]" aria-labelledby="events-title">
+      <div className="bms-page-width">
+        <div className="bms-section-heading">
+          <div>
+            <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[var(--bms-primary)]">More than movies</p>
+            <h2 id="events-title" className="bms-section-title">Explore live experiences</h2>
+            <p className="bms-section-subtitle">Discover categories for your next night out.</p>
+          </div>
         </div>
-    </div>
-  )
-}
 
-export default LiveEvents
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-5">
+          {events.map((event, index) => (
+            <div className="bms-card-hover group overflow-hidden rounded-2xl bg-white shadow-sm" key={event.title || index}>
+              <img
+                src={event.img}
+                alt={event.title}
+                loading="lazy"
+                className="aspect-[4/5] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default LiveEvents;
