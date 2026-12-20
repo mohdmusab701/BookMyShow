@@ -2,7 +2,6 @@ import mainLogo from "../../assets/main-icon.png";
 import { FaSearch, FaUser } from "react-icons/fa";
 import { useLocation as useLocationContext } from "../../context/LocationContext";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import SignInModel from "./SignInModel";
 import { useAuth } from "../../context/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { getAllTheaters } from "../../apis";
@@ -133,7 +132,6 @@ const Header = () => {
 
         </div>
       </div>
-      <SignInModel />
     </div>
   );
 };

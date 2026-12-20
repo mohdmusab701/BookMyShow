@@ -37,23 +37,20 @@ const startServer = async () => {
       .find((cookie) => cookie.startsWith("accessToken="))
       ?.slice("accessToken=".length);
 
-    if (!accessToken) {
-      return next(new Error("Authentication required"));
-    }
-
-    try {
-      const decoded = TokenService.verifyAccessToken(accessToken);
-      const userId =
-        typeof decoded === "string" ? undefined : decoded["_id"];
-      if (typeof userId !== "string" || !userId) {
-        return next(new Error("Authentication required"));
+    if (accessToken) {
+      try {
+        const decoded = TokenService.verifyAccessToken(accessToken);
+        const userId =
+          typeof decoded === "string" ? undefined : decoded["_id"];
+        if (typeof userId === "string" && userId) {
+          socket.data.userId = userId;
+        }
+      } catch {
+        // Guests may view seat availability; lock handlers still require a verified user.
       }
-
-      socket.data.userId = userId;
-      next();
-    } catch {
-      next(new Error("Authentication required"));
     }
+
+    next();
   });
 
   io.on("connection", (socket) => {

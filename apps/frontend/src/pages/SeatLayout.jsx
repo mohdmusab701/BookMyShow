@@ -37,7 +37,15 @@ const Seat = ({ seat, row, selectedSeats, lockedSeats , onClick }) => {
 const SeatLayout = () => {
 
   const [lockedSeats, setLockedSeats] = useState([]);
-  const { selectedSeats, setSelectedSeats } = useSeatContext();
+  const {
+    selectedSeats,
+    setSelectedSeats,
+    setShows,
+    shows,
+    setLockExpiresAt,
+    pendingBooking,
+    setPendingBooking,
+  } = useSeatContext();
   const { location } = useLocation();
 
   const handleSelectSeat = (row, number) => {
@@ -68,7 +76,36 @@ const SeatLayout = () => {
   /* Socket.io Code start  */
 
   useEffect(() => {
-    setSelectedSeats([]);
+    if (pendingBooking && pendingBooking.showId !== showId) {
+      setPendingBooking(null);
+      setSelectedSeats([]);
+      setShows(null);
+      setLockExpiresAt(null);
+      return;
+    }
+
+    if (!pendingBooking && shows?._id && shows._id !== showId) {
+      setSelectedSeats([]);
+      setShows(null);
+      setLockExpiresAt(null);
+    }
+  }, [
+    pendingBooking,
+    setLockExpiresAt,
+    setPendingBooking,
+    setSelectedSeats,
+    setShows,
+    showId,
+    shows,
+  ]);
+
+  useEffect(() => {
+    if (showData) {
+      setShows(showData);
+    }
+  }, [setShows, showData]);
+
+  useEffect(() => {
     const onInitialLocks = ({ seatIds }) => {
       setLockedSeats(seatIds);
     };
@@ -84,7 +121,11 @@ const SeatLayout = () => {
     socket.on("locked-seats-initials", onInitialLocks);
     socket.on("seat-locked", onSeatLocked);
     socket.on("seat-unlocked", onSeatUnlocked);
-    socket.emit("join-show", { showId });
+    const joinShow = () => socket.emit("join-show", { showId });
+    socket.on("connect", joinShow);
+    if (socket.connected) {
+      joinShow();
+    }
     const refreshInterval = window.setInterval(() => {
       if (socket.connected) {
         socket.emit("join-show", { showId });
@@ -96,6 +137,7 @@ const SeatLayout = () => {
       socket.off("locked-seats-initials", onInitialLocks);
       socket.off("seat-locked", onSeatLocked);
       socket.off("seat-unlocked", onSeatUnlocked);
+      socket.off("connect", joinShow);
       socket.emit("leave-show", { showId });
     };
 

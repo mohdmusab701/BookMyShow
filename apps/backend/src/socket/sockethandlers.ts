@@ -49,8 +49,10 @@ const isValidSeatRequest = (showId: unknown, seatIds: unknown): seatIds is strin
   new Set(seatIds).size === seatIds.length;
 
 export const registerSocketHandlers = (socket: Socket, io: Server) => {
-  socket.on("join-show", async ({ showId } = {}) => {
+  socket.on("join-show", async ({ showId } = {}, acknowledge) => {
+    const respond = typeof acknowledge === "function" ? acknowledge : () => {};
     if (typeof showId !== "string" || !SHOW_ID_PATTERN.test(showId)) {
+      respond({ success: false, message: "Invalid show" });
       return;
     }
 
@@ -58,6 +60,7 @@ export const registerSocketHandlers = (socket: Socket, io: Server) => {
       const showExists = await ShowModel.exists({ _id: showId });
       if (!showExists) {
         socket.emit("seat-lock-error", { message: "Show not found" });
+        respond({ success: false, message: "Show not found" });
         return;
       }
 
@@ -82,9 +85,11 @@ export const registerSocketHandlers = (socket: Socket, io: Server) => {
       }
 
       socket.emit("locked-seats-initials", { seatIds: activeLockedSeats });
+      respond({ success: true });
     } catch (error) {
       console.error("Could not load seat locks", error);
       socket.emit("seat-lock-error", { message: "Could not load seat availability" });
+      respond({ success: false, message: "Could not load seat availability" });
     }
   });
 
@@ -104,7 +109,16 @@ export const registerSocketHandlers = (socket: Socket, io: Server) => {
     const { showId, seatIds } = request;
     const userId = socket.data.userId;
 
-    if (!userId || !isValidSeatRequest(showId, seatIds) || !socket.rooms.has(showId)) {
+    if (!userId) {
+      respond({
+        success: false,
+        code: "AUTH_REQUIRED",
+        message: "Please log in to reserve seats",
+      });
+      return;
+    }
+
+    if (!isValidSeatRequest(showId, seatIds) || !socket.rooms.has(showId)) {
       respond({ success: false, message: "Invalid seat lock request" });
       return;
     }

@@ -5,6 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 import StepEmail from "../auth/StepEmail";
 import StepOTP from "../auth/StepOTP";
 import StepAccountCreation from "../auth/StepAccountCreation";
+import { useSeatContext } from "../../context/SeatContext";
 
 const steps = {
   1: StepEmail,
@@ -14,8 +15,15 @@ const steps = {
 
 const SignInModel = () => {
   const { step, setStep, showModal, toggleModal } = useAuth();
+  const { pendingBooking, setPendingBooking } = useSeatContext();
 
   const Step = steps[step];
+  const handleClose = () => {
+    if (pendingBooking?.continueToPayment) {
+      setPendingBooking(null);
+    }
+    toggleModal();
+  };
 
   const onNext = () => {
     setStep(step + 1);
@@ -33,7 +41,7 @@ const SignInModel = () => {
         >
           <button
             type="button"
-            onClick={toggleModal}
+            onClick={handleClose}
             aria-label="Close sign-in"
             className="absolute top-4 right-4"
           >
@@ -48,6 +56,11 @@ const SignInModel = () => {
         </div>
 
         <div>
+          {pendingBooking?.continueToPayment && (
+            <p className="px-8 pt-5 text-center text-sm font-medium text-gray-700" role="status">
+              Please log in to continue with your booking.
+            </p>
+          )}
           <Step onNext={onNext} />
         </div>
       </div>

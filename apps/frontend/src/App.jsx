@@ -6,6 +6,7 @@ import { Toaster } from "react-hot-toast";
 import { useLoadUser } from "./hooks/useLoadUser";
 import FullScreenLoader from "./components/shared/FullScreenLoader";
 import { useAuth } from "./context/AuthContext";
+import SignInModel from "./components/shared/SignInModel";
 
 const Home = lazy(() => import("./pages/Home"));
 const Movies = lazy(() => import("./pages/Movies"));
@@ -54,16 +55,17 @@ function  App() {
               <Route path="/" element={<Home />} />
               <Route path="/movies" element={<Movies />} />
               <Route path="/movies/:state/:movieName/:id/ticket" element={<MovieDetails />} />
+              <Route path="/movies/:movieId/:movieName/:state/theater/:theaterId/show/:showId/seat-layout" element={<SeatLayout />} />
+              <Route path="/shows/:showId/:state/checkout" element={<Checkout />} />
               <Route element={<PrivateRoute />}>
-                <Route path="/movies/:movieId/:movieName/:state/theater/:theaterId/show/:showId/seat-layout" element={<SeatLayout />} />
                 <Route path="/profile/:id/:tab" element={<Profile />} />
-                <Route path="/shows/:showId/:state/checkout" element={<Checkout />} />
               </Route>
             </Routes>
           </Suspense>
         </main>
         {!isSeatLayoutPage && !isCheckoutPage && <Footer />}
       </div>
+      <SignInModel />
     </>
   );
 }

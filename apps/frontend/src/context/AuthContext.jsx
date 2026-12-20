@@ -14,16 +14,33 @@ export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [authData, setAuthData] = useState();
     const [auth, setAuth] = useState(false);
+    const [socketAuthState, setSocketAuthState] = useState(null);
 
     useEffect(() => {
-        if (auth && user) {
-            socket.connect();
-        } else {
-            socket.disconnect();
-        }
+        let isCurrentConnection = true;
+        const handleConnect = () => {
+            if (isCurrentConnection) {
+                setSocketAuthState(auth);
+            }
+        };
+        const handleDisconnect = () => {
+            if (isCurrentConnection) {
+                setSocketAuthState(null);
+            }
+        };
 
-        return () => socket.disconnect();
-    }, [auth, user]);
+        socket.on("connect", handleConnect);
+        socket.on("disconnect", handleDisconnect);
+        socket.disconnect();
+        socket.connect();
+
+        return () => {
+            isCurrentConnection = false;
+            socket.off("connect", handleConnect);
+            socket.off("disconnect", handleDisconnect);
+            socket.disconnect();
+        };
+    }, [auth]);
 
     // Mutations
     const sendOtpRequestMutation = useMutation({
@@ -117,7 +134,7 @@ export const AuthProvider = ({ children }) => {
     }
 
     return (
-        <AuthContext.Provider value={{ step, setStep, showModal, toggleModal, sendOtpRequest, authData, user, setUser ,verifyOtpRequest, activateUserRequest, logoutRequest, auth, setAuth, otpLoader:sendOtpRequestMutation.isPending, verifyOtpLoader: verifyOtpRequestMutation.isPending, activateUserLoader: activateUserMutation.isPending }}>
+        <AuthContext.Provider value={{ step, setStep, showModal, toggleModal, sendOtpRequest, authData, user, setUser ,verifyOtpRequest, activateUserRequest, logoutRequest, auth, setAuth, socketReadyForAuth: socketAuthState === auth && socket.connected, otpLoader:sendOtpRequestMutation.isPending, verifyOtpLoader: verifyOtpRequestMutation.isPending, activateUserLoader: activateUserMutation.isPending }}>
             {children}
         </AuthContext.Provider>
     )
