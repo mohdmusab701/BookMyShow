@@ -1,17 +1,17 @@
 import mainLogo from "../../assets/main-icon.png";
-import { FaSearch, FaUser } from "react-icons/fa";
+import { FaUser } from "react-icons/fa";
 import { useLocation as useLocationContext } from "../../context/LocationContext";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { getAllTheaters } from "../../apis";
+import MovieSearch from "../movies/MovieSearch";
 
 const Header = () => {
 
   const { location, setLocation } = useLocationContext();
   const { toggleModal, auth, user } = useAuth();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
   const theatersQuery = useQuery({
     queryKey: ["theaters"],
     queryFn: getAllTheaters,
@@ -23,12 +23,6 @@ const Header = () => {
   if (location && !availableLocations.includes(location)) {
     availableLocations.unshift(location);
   }
-
-  const handleSearch = (event) => {
-    event.preventDefault();
-    const search = event.currentTarget.elements.search.value.trim();
-    navigate(search ? `/movies?search=${encodeURIComponent(search)}` : "/movies");
-  };
 
   return (
     <div className="w-full text-sm bg-white">
@@ -43,19 +37,7 @@ const Header = () => {
             <button type="button" onClick={() => navigate("/")} aria-label="BookMyScreen home">
               <img src={mainLogo} alt="BookMyScreen" className="h-8 object-contain" />
             </button>
-            <form onSubmit={handleSearch} className="relative hidden sm:block">
-              <input
-                type="search"
-                name="search"
-                defaultValue={searchParams.get("search") || ""}
-                placeholder="Search movies"
-                aria-label="Search movies"
-                className="border border-gray-300 rounded px-4 py-1.5 w-36 md:w-[400px] max-w-[40vw] text-sm outline-none"
-              />
-              <button type="submit" aria-label="Search" className="absolute right-2 top-2.5 text-gray-500">
-                <FaSearch />
-              </button>
-            </form>
+            <MovieSearch className="w-36 md:w-[400px] max-w-[40vw] hidden sm:block" />
           </div>
           {/* Right Part */}
           <div className="flex item-center space-x-6">
@@ -97,19 +79,7 @@ const Header = () => {
             }
           </div>
         </div>
-        <form onSubmit={handleSearch} className="relative sm:hidden pb-3">
-            <input
-              type="search"
-              name="search"
-              defaultValue={searchParams.get("search") || ""}
-              placeholder="Search movies"
-              aria-label="Search movies"
-              className="border border-gray-300 rounded px-4 py-2 w-full text-sm outline-none"
-            />
-            <button type="submit" aria-label="Search" className="absolute right-3 top-2.5 text-gray-500">
-              <FaSearch />
-            </button>
-        </form>
+        <MovieSearch className="w-full sm:hidden pb-3" />
       </div>
       {/* Bottom Navbar */}
       <div className="bg-[#f2f2f2] px-4 md:px-8">

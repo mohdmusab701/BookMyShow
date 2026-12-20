@@ -15,4 +15,8 @@ export const MovieSchema = z.object({
   format: z.array(z.string()).default(["2D"]),
 });
 
+export const MovieSearchSchema = z.object({
+  search: z.string().trim().max(100, "Search term is too long").optional(),
+});
+
 export type MovieInput = z.infer<typeof MovieSchema>;

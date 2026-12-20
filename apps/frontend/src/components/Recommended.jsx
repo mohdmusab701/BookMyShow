@@ -1,29 +1,23 @@
 import React from "react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { getRecommendedMovies } from "../apis";
 import { useNavigate } from "react-router-dom";
-import { useLocation } from "../context/LocationContext";
 import fallbackPoster from "../assets/bookMyScreen.png";
 
 const Recommended = () => {
 
   const navigate = useNavigate();
-  const { location } = useLocation();
-
-  const handleNavigate = (movie) => {
-    const originalTitle = movie.title;
-    const cleanedTitle = originalTitle.includes(":") ? originalTitle.replace(/:/g, "") : originalTitle;
-    const formattedTitle = cleanedTitle.replace(/\s+/g, "-").toLowerCase();
-    navigate(`/movies/${location}/${formattedTitle}/${movie._id}/ticket`)
-  }
-
   // API CALL
-  const { data: recMovies, isError, isLoading } = useQuery({
+  const { data: movies = [], isError, isLoading, isFetching, refetch } = useQuery({
     queryKey: ["recommendedMovies"],
     queryFn: async () => {
-      return await getRecommendedMovies();
+      const response = await getRecommendedMovies();
+      if (!Array.isArray(response.data?.topMovies)) {
+        throw new Error("The recommended movies response was invalid.");
+      }
+      return response.data.topMovies;
     },
-    placeholderData: keepPreviousData,
+    retry: 1,
   });
 
   if (isLoading) {
@@ -33,10 +27,17 @@ const Recommended = () => {
     return (
       <p role="alert" className="py-8 text-center text-red-600">
         Could not load recommended movies.
+        <button
+          type="button"
+          disabled={isFetching}
+          onClick={() => refetch()}
+          className="ml-2 underline disabled:opacity-60"
+        >
+          Retry
+        </button>
       </p>
     );
   }
-  const movies = recMovies?.data?.topMovies || [];
 
   return (
     <div className="w-full py-6 bg-white">
@@ -59,7 +60,7 @@ const Recommended = () => {
           {movies.length === 0 ? (
             <p className="text-gray-500">No recommended movies are available.</p>
           ) : movies.map((movie, i) => (
-            <button type="button" key={movie._id || i} onClick={() => handleNavigate(movie)} className="rounded overflow-hidden text-left">
+            <button type="button" key={movie._id || i} onClick={() => movie._id && navigate(`/movies/${movie._id}/ticket`)} className="rounded overflow-hidden text-left">
               <div className="relative">
                 <img
                   src={movie.posterUrl}
@@ -81,7 +82,7 @@ const Recommended = () => {
               <div className="px-2 py-1">
                 <h3 className="font-semibold text-lg">{movie.title}</h3>
                 <p className="text-md text-gray-500">
-                  {movie.genre.join(" | ")}
+                  {(movie.genre || []).join(" | ")}
                 </p>
               </div>
             </button>

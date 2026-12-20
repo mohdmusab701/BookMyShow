@@ -1,6 +1,6 @@
 import { useState } from "react";
 import TheaterTimings from "../components/movies/TheaterTimings";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { getMovieById } from "../apis/index";
 import { useParams } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -25,10 +25,16 @@ const MovieDetails = () => {
   const { id } = useParams();
   const [selectedFormat, setSelectedFormat] = useState("All formats");
 
-  const { data: movie, isLoading, isError } = useQuery({
+  const { data: movie, isLoading, isError, isFetching, refetch } = useQuery({
     queryKey : ["movie", id],
-    queryFn : async () => await getMovieById(id),
-    placeholderData : keepPreviousData
+    queryFn : async () => {
+      const response = await getMovieById(id);
+      if (!response.data?.movie) {
+        throw new Error("The movie details response was invalid.");
+      }
+      return response;
+    },
+    retry: 1,
   })
 
   const handleShare = async () => {
@@ -58,7 +64,15 @@ const MovieDetails = () => {
   if (isError || !movie?.data?.movie) {
     return (
       <p role="alert" className="py-12 text-center text-red-600">
-        Could not load this movie. Please try again.
+        Could not load this movie.{" "}
+        <button
+          type="button"
+          disabled={isFetching}
+          onClick={() => refetch()}
+          className="underline disabled:opacity-60"
+        >
+          Retry
+        </button>
       </p>
     );
   }

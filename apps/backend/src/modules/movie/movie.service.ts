@@ -8,9 +8,15 @@ import createHttpError from "http-errors";
 export const createMovie = async (movie: IMovie) => {
     return await MovieModel.create(movie);
 }
+const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 // 2. getAllMovies
-export const getAllMovies = async () => {
-    return await MovieModel.find().sort({ releaseDate: -1});
+export const getAllMovies = async (search?: string) => {
+    const normalizedSearch = search?.trim();
+    const filter = normalizedSearch
+        ? { title: { $regex: escapeRegex(normalizedSearch), $options: "i" } }
+        : {};
+    return await MovieModel.find(filter).sort({ releaseDate: -1});
 }
 // 3. getMovieById
 export const getMovieById = async (id: string) => {

@@ -286,6 +286,11 @@ VITE_SOCKET_URL=https://your-render-service.onrender.com
 VITE_RAZORPAY_API_KEY=your_razorpay_test_key
 ```
 
+Replace `your-render-service` with the actual Render service hostname. Do not set
+`VITE_BACKEND_URL` to `localhost` in Vercel; Vite embeds this value into the
+production bundle, and the frontend now rejects missing or localhost backend
+URLs in production.
+
 Deploy the frontend.
 
 After deployment, update `FRONTEND_URL` in Render with the exact Vercel frontend origin and redeploy the backend.
@@ -293,6 +298,17 @@ After deployment, update `FRONTEND_URL` in Render with the exact Vercel frontend
 **Note:** Vite environment variables are embedded during the build process. Redeploy the frontend whenever you change them.
 
 The frontend requests a CSRF token from the backend when it starts and includes it with protected requests. Keep the frontend origin listed in Render's `FRONTEND_URL`; do not use a wildcard.
+
+Movie API endpoints are:
+
+- `GET /api/v1/movies` — list movies; accepts optional `?search=<title fragment>`.
+- `GET /api/v1/movies/recommended` — recommended movies.
+- `GET /api/v1/movies/:id` — movie details.
+
+After deployment, open the Render service's `/healthz` endpoint and check the
+movie endpoints above. Confirm the Vercel build environment uses the same
+Render hostname and that Render's `FRONTEND_URL` is the exact deployed Vercel
+origin.
 
 ---
 
@@ -309,7 +325,7 @@ npm run lint
 npm run build
 ```
 
-`npm test` builds the backend and runs focused Node.js tests for Redis URL normalization, seat pricing, location-filter escaping, and CSRF enforcement.
+`npm test` builds the backend and runs focused Node.js tests for Redis URL normalization, movie search validation and matching, seat pricing, location-filter escaping, and CSRF enforcement.
 
 Before considering the deployment ready, verify:
 

@@ -19,7 +19,10 @@ axiosWrapper.interceptors.response.use((response) => {
 // List all the endpoints;
 export const getRecommendedMovies = () =>
   axiosWrapper.get("/movies/recommended");
-export const getAllMovies = () => axiosWrapper.get("/movies");
+export const getAllMovies = (search) =>
+  axiosWrapper.get("/movies", {
+    params: search ? { search } : undefined,
+  });
 export const getMovieById = (data) => axiosWrapper.get(`/movies/${data}`);
 export const getShowsByMovieAndLocation = (movieId, state, date) =>
   axiosWrapper.get("/shows", {

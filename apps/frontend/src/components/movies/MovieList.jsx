@@ -1,7 +1,7 @@
 import React from 'react'
 import MovieCard from './MovieCard'
 
-const MovieList = ({allMovies}) => {
+const MovieList = ({allMovies = []}) => {
 
   return (
     <div className='w-full p-4'>
@@ -11,9 +11,7 @@ const MovieList = ({allMovies}) => {
 
         <div className='flex flex-wrap gap-6'>
             {allMovies.length === 0 ? (
-                <p className="text-gray-500">
-                    No movies match your search or selected languages.
-                </p>
+                <p className="text-gray-500">No movies found.</p>
             ) : (
                 allMovies.map((movie, i) => (
                     <MovieCard key={i} movie={movie} />

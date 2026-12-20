@@ -10,27 +10,25 @@ import { useState } from "react";
 const Movies = () => {
   const [searchParams] = useSearchParams();
   const [selectedLanguages, setSelectedLanguages] = useState([]);
-  const { data: allMovies, isLoading, isError } = useQuery({
-    queryKey: ["allMovies"],
+  const searchTerm = (searchParams.get("search") || "").trim();
+  const { data: allMovies, isLoading, isError, isFetching, refetch } = useQuery({
+    queryKey: ["movies", searchTerm.toLowerCase()],
     queryFn: async () => {
-      return await getAllMovies();
+      const response = await getAllMovies(searchTerm);
+      if (!Array.isArray(response.data?.movies)) {
+        throw new Error("The movies response was invalid.");
+      }
+      return response.data.movies;
     },
     placeholderData: keepPreviousData,
-    select: (res) => res.data.movies 
+    retry: 1,
   });
 
-  const searchTerm = (searchParams.get("search") || "").trim().toLowerCase();
   const visibleMovies = (allMovies || []).filter((movie) => {
-    const matchesSearch = !searchTerm || [
-      movie.title,
-      movie.description,
-      ...(movie.genre || []),
-      ...(movie.languages || []),
-    ].some((value) => value?.toLowerCase().includes(searchTerm));
     const matchesLanguage =
       selectedLanguages.length === 0 ||
       selectedLanguages.some((language) => movie.languages?.includes(language));
-    return matchesSearch && matchesLanguage;
+    return matchesLanguage;
   });
 
   return (
@@ -56,7 +54,15 @@ const Movies = () => {
             <p className="p-6 text-center text-gray-500">Loading movies...</p>
           ) : isError ? (
             <p role="alert" className="p-6 text-center text-red-600">
-              Could not load movies. Please try again.
+              Could not load movies.{" "}
+              <button
+                type="button"
+                disabled={isFetching}
+                onClick={() => refetch()}
+                className="underline disabled:opacity-60"
+              >
+                Retry
+              </button>
             </p>
           ) : (
             <MovieList allMovies={visibleMovies} />

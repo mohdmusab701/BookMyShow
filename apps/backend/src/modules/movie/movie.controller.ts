@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import * as MovieService from "./movie.service";
-import { MovieInput } from "./movie.validation";
+import { MovieInput, MovieSearchSchema } from "./movie.validation";
 
 
 export const createMovie = async (req: Request<{}, {}, MovieInput>, res: Response, next: NextFunction) => {
@@ -14,7 +14,8 @@ export const createMovie = async (req: Request<{}, {}, MovieInput>, res: Respons
 
 export const getMovies = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const movies = await MovieService.getAllMovies();
+        const { search } = MovieSearchSchema.parse(req.query);
+        const movies = await MovieService.getAllMovies(search);
         res.status(200).json({movies})
     } catch (error) {
         next(error);
