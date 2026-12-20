@@ -44,6 +44,16 @@ export const sendOtp = async (req: Request, res: Response, next: NextFunction) =
         try {
             await OtpService.sendOTPtoEmail(email, otp);
         } catch (error) {
+            const mailError = typeof error === "object" && error !== null ? error : {};
+            const details = {
+                code: "code" in mailError && typeof mailError.code === "string"
+                    ? mailError.code
+                    : "UNKNOWN",
+                responseCode: "responseCode" in mailError && typeof mailError.responseCode === "number"
+                    ? mailError.responseCode
+                    : undefined,
+            };
+            console.error("OTP email delivery failed", details);
             const err = new createHttpError.InternalServerError("Error sending OTP to email");
             return next(err);
         }

@@ -45,6 +45,17 @@ test("rejects Redis URLs with unsupported protocols", () => {
   );
 });
 
+test("removes display whitespace from Gmail app passwords", () => {
+  process.env.EMAIL_PASSWORD = "abcd efgh ijkl mnop";
+
+  assert.equal(
+    loadConfigWithRedisUrl("redis://localhost:6379").emailPassword,
+    "abcdefghijklmnop",
+  );
+
+  process.env.EMAIL_PASSWORD = "test-password";
+});
+
 test("applies configured category prices to generated seats", () => {
   const layout = generateSeatLayout({
     PREMIUM: 725,

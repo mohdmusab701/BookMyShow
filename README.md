@@ -119,7 +119,7 @@ Also configure:
 - `RAZORPAY_SECRET_KEY`
 - `VITE_RAZORPAY_API_KEY`
 
-**Important:** Use a Gmail App Password instead of your regular Gmail password. Never expose private API keys or secrets.
+**Important:** Use a Gmail App Password instead of your regular Gmail password. The backend removes display whitespace from app passwords copied in groups. Never expose private API keys or secrets.
 
 ### 3. Run with Docker
 
@@ -257,6 +257,8 @@ COOKIE_SAME_SITE=none
 ```
 
 Wait until the Render service becomes healthy.
+
+If OTP emails fail, confirm these two values are set on the backend service in Render and that `EMAIL_PASSWORD` is a current Gmail App Password (not your regular Gmail password). Redeploy the backend after changing them.
 
 ### 4. Deploy Frontend on Vercel
 

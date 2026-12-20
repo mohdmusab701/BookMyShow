@@ -103,7 +103,7 @@ const _config = {
     refreshTokenSecret: process.env.REFRESH_TOKEN_SECRET!,
     hashingSecret: process.env.HASH_SECRET!,
     emailUsername: process.env.EMAIL_USERNAME!,
-    emailPassword: process.env.EMAIL_PASSWORD!,
+    emailPassword: process.env.EMAIL_PASSWORD!.replace(/\s/g, ""),
     redisUrl,
     redisHost: process.env.REDIS_HOST || "127.0.0.1",
     redisPort: Number(process.env.REDIS_PORT || 6379),
