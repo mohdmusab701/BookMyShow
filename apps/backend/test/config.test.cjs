@@ -8,8 +8,8 @@ Object.assign(process.env, {
   ACCESS_TOKEN_SECRET: "access-secret-for-config-test",
   REFRESH_TOKEN_SECRET: "refresh-secret-for-config-test",
   HASH_SECRET: "hash-secret-for-config-test",
-  EMAIL_USERNAME: "test@example.com",
-  EMAIL_PASSWORD: "test-password",
+  RESEND_API_KEY: "re_test_config",
+  EMAIL_FROM: "BookMyScreen <verify@example.com>",
   RAZORPAY_API_KEY: "rzp_test_config",
   RAZORPAY_SECRET_KEY: "test-razorpay-secret",
 });
@@ -45,15 +45,21 @@ test("rejects Redis URLs with unsupported protocols", () => {
   );
 });
 
-test("removes display whitespace from Gmail app passwords", () => {
-  process.env.EMAIL_PASSWORD = "abcd efgh ijkl mnop";
+test("loads Resend credentials and validates the sender address", () => {
+  const config = loadConfigWithRedisUrl("redis://localhost:6379");
+  assert.equal(config.resendApiKey, "re_test_config");
+  assert.equal(config.emailFrom, "BookMyScreen <verify@example.com>");
 
-  assert.equal(
-    loadConfigWithRedisUrl("redis://localhost:6379").emailPassword,
-    "abcdefghijklmnop",
-  );
-
-  process.env.EMAIL_PASSWORD = "test-password";
+  const originalEmailFrom = process.env.EMAIL_FROM;
+  try {
+    process.env.EMAIL_FROM = "not-a-sender";
+    assert.throws(
+      () => loadConfigWithRedisUrl("redis://localhost:6379"),
+      /EMAIL_FROM must be a valid email address/,
+    );
+  } finally {
+    process.env.EMAIL_FROM = originalEmailFrom;
+  }
 });
 
 test("applies configured category prices to generated seats", () => {

@@ -16,7 +16,7 @@ Built with **React, Vite, Node.js, Express, TypeScript, MongoDB, Redis, Socket.I
 - ⚡ **Live Seat Updates** – Socket.IO integration for real-time seat availability updates.
 - 🔐 **Secure Authentication** – Email OTP-based sign-in and token-based authentication.
 - 💳 **Online Payments** – Razorpay payment gateway integration.
-- 📧 **Email Verification** – OTP delivery through Gmail SMTP.
+- 📧 **Email Verification** – OTP delivery through the Resend HTTPS API.
 - 🗄️ **Database Management** – MongoDB with replica-set support for transactional bookings.
 - 🐳 **Docker Support** – Run the complete application using Docker Compose.
 
@@ -76,7 +76,7 @@ Make sure you have installed:
 - [Node.js](https://nodejs.org/)
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 - [Git](https://git-scm.com/)
-- Gmail account with an App Password
+- Resend account and a verified sender domain
 - Razorpay test API credentials
 
 ### 1. Clone the Repository
@@ -113,13 +113,13 @@ Generate three different secrets for:
 
 Also configure:
 
-- `EMAIL_USERNAME`
-- `EMAIL_PASSWORD`
+- `RESEND_API_KEY`
+- `EMAIL_FROM`
 - `RAZORPAY_API_KEY`
 - `RAZORPAY_SECRET_KEY`
 - `VITE_RAZORPAY_API_KEY`
 
-**Important:** Use a Gmail App Password instead of your regular Gmail password. The backend removes display whitespace from app passwords copied in groups. Never expose private API keys or secrets.
+Create an API key in Resend and verify the domain used in `EMAIL_FROM`. For example, use `BookMyScreen <verify@yourdomain.com>` after `yourdomain.com` is verified. Keep `RESEND_API_KEY` private and never add it to frontend environment variables.
 
 ### 3. Run with Docker
 
@@ -244,8 +244,8 @@ ACCESS_TOKEN_SECRET=your_access_secret
 REFRESH_TOKEN_SECRET=your_refresh_secret
 HASH_SECRET=your_hash_secret
 
-EMAIL_USERNAME=your_email
-EMAIL_PASSWORD=your_gmail_app_password
+RESEND_API_KEY=re_your_api_key
+EMAIL_FROM=BookMyScreen <verify@yourdomain.com>
 
 RAZORPAY_API_KEY=your_razorpay_test_key
 RAZORPAY_SECRET_KEY=your_razorpay_test_secret
@@ -258,7 +258,9 @@ COOKIE_SAME_SITE=none
 
 Wait until the Render service becomes healthy.
 
-If OTP emails fail, confirm these two values are set on the backend service in Render and that `EMAIL_PASSWORD` is a current Gmail App Password (not your regular Gmail password). Redeploy the backend after changing them.
+In Resend, open **Domains**, add the domain used by `EMAIL_FROM`, and publish the SPF and DKIM DNS records Resend provides at your DNS host. Wait until Resend marks the domain verified, then use a sender address on that domain. Do not use the unverified domain placeholder from the examples.
+
+If OTP emails fail, check the Render backend logs for the safe failure category and confirm `RESEND_API_KEY` and `EMAIL_FROM` are configured on the backend service. Redeploy the backend after changing them.
 
 ### 4. Deploy Frontend on Vercel
 

@@ -42,7 +42,7 @@ export const globalErrorHandler = (
         message = "A record with this value already exists";
     }
 
-    if (statusCode >= 500 && process.env.NODE_ENV === "production") {
+    if (statusCode >= 500 && process.env.NODE_ENV === "production" && err?.expose !== true) {
         message = "Internal server error";
     }
 

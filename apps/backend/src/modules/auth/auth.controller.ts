@@ -8,6 +8,7 @@ import { ITokenPayload } from "./auth.interface";
 import { JwtPayload } from "jsonwebtoken";
 import { config } from "../../config/config";
 import { clearCsrfToken, issueCsrfToken } from "../../middlewares/csrf.middleware";
+import { OtpEmailDeliveryError } from "./otp.service";
 
 export const getCsrfToken = (req: Request, res: Response) => {
     res.setHeader("Cache-Control", "no-store");
@@ -44,18 +45,17 @@ export const sendOtp = async (req: Request, res: Response, next: NextFunction) =
         try {
             await OtpService.sendOTPtoEmail(email, otp);
         } catch (error) {
-            const mailError = typeof error === "object" && error !== null ? error : {};
-            const details = {
-                code: "code" in mailError && typeof mailError.code === "string"
-                    ? mailError.code
-                    : "UNKNOWN",
-                responseCode: "responseCode" in mailError && typeof mailError.responseCode === "number"
-                    ? mailError.responseCode
-                    : undefined,
-            };
-            console.error("OTP email delivery failed", details);
-            const err = new createHttpError.InternalServerError("Error sending OTP to email");
-            return next(err);
+            const deliveryError = error instanceof OtpEmailDeliveryError ? error : undefined;
+            console.error("[OTP] Resend delivery failed", {
+                reason: deliveryError?.reason || "unknown",
+                providerCode: deliveryError?.providerCode,
+                statusCode: deliveryError?.statusCode,
+            });
+            const deliveryUnavailable = createHttpError.ServiceUnavailable(
+                "Email delivery is temporarily unavailable. Please try again later."
+            );
+            deliveryUnavailable.expose = true;
+            return next(deliveryUnavailable);
         }
 
         // 4. Respond to the client;

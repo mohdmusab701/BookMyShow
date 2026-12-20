@@ -6,8 +6,8 @@ const requiredEnvironmentVariables = [
     "ACCESS_TOKEN_SECRET",
     "REFRESH_TOKEN_SECRET",
     "HASH_SECRET",
-    "EMAIL_USERNAME",
-    "EMAIL_PASSWORD",
+    "RESEND_API_KEY",
+    "EMAIL_FROM",
     "RAZORPAY_API_KEY",
     "RAZORPAY_SECRET_KEY",
 ];
@@ -64,6 +64,15 @@ if (missingEnvironmentVariables.length > 0) {
     );
 }
 
+const emailFrom = process.env.EMAIL_FROM!.trim();
+const senderAddress = emailFrom.match(/<([^<>]+)>$/)?.[1] || emailFrom;
+if (
+    /[\r\n]/.test(emailFrom) ||
+    !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(senderAddress)
+) {
+    throw new Error("EMAIL_FROM must be a valid email address, optionally with a display name");
+}
+
 const port = Number(process.env.PORT || 9000);
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error("PORT must be an integer between 1 and 65535");
@@ -102,8 +111,8 @@ const _config = {
     accessTokenSecret: process.env.ACCESS_TOKEN_SECRET!,
     refreshTokenSecret: process.env.REFRESH_TOKEN_SECRET!,
     hashingSecret: process.env.HASH_SECRET!,
-    emailUsername: process.env.EMAIL_USERNAME!,
-    emailPassword: process.env.EMAIL_PASSWORD!.replace(/\s/g, ""),
+    resendApiKey: process.env.RESEND_API_KEY!.trim(),
+    emailFrom,
     redisUrl,
     redisHost: process.env.REDIS_HOST || "127.0.0.1",
     redisPort: Number(process.env.REDIS_PORT || 6379),
