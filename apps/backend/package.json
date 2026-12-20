@@ -13,7 +13,9 @@
     "seed:shows": "ts-node src/scripts/seed-shows.ts",
     "seed:theaters:prod": "node dist/scripts/seed-theaters.js",
     "seed:movies:prod": "node dist/scripts/seed-movies.js",
-    "seed:shows:prod": "node dist/scripts/seed-shows.js"
+    "seed:shows:prod": "node dist/scripts/seed-shows.js",
+    "admin:promote": "ts-node src/scripts/promote-admin.ts",
+    "admin:promote:prod": "node dist/scripts/promote-admin.js"
   },
   "author": "ProgrammingWithAmrit",
   "license": "ISC",

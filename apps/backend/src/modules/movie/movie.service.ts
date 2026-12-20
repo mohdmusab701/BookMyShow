@@ -13,9 +13,10 @@ const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$
 // 2. getAllMovies
 export const getAllMovies = async (search?: string) => {
     const normalizedSearch = search?.trim();
-    const filter = normalizedSearch
-        ? { title: { $regex: escapeRegex(normalizedSearch), $options: "i" } }
-        : {};
+    const filter: Record<string, unknown> = { status: { $ne: "INACTIVE" } };
+    if (normalizedSearch) {
+        filter.title = { $regex: escapeRegex(normalizedSearch), $options: "i" };
+    }
     return await MovieModel.find(filter).sort({ releaseDate: -1});
 }
 // 3. getMovieById
@@ -24,7 +25,7 @@ export const getMovieById = async (id: string) => {
         throw createHttpError(400, "Invalid movie");
     }
 
-    const movie = await MovieModel.findById(id);
+    const movie = await MovieModel.findOne({ _id: id, status: { $ne: "INACTIVE" } });
     if (!movie) {
         throw createHttpError(404, "Movie not found");
     }
@@ -32,5 +33,5 @@ export const getMovieById = async (id: string) => {
 }
 // 4. getTopMovieByVotes
 export const getTopMovieByVotes = async (limit: number) => {
-    return await MovieModel.find().sort({ votes: -1}).limit(limit);;
+    return await MovieModel.find({ status: { $ne: "INACTIVE" } }).sort({ votes: -1}).limit(limit);
 }

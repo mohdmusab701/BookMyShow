@@ -17,6 +17,7 @@ Built with **React, Vite, Node.js, Express, TypeScript, MongoDB, Redis, Socket.I
 - 🔐 **Secure Authentication** – Email OTP-based sign-in and token-based authentication.
 - 💳 **Online Payments** – Razorpay payment gateway integration.
 - 📧 **Email Verification** – OTP delivery through the Resend HTTPS API.
+- 🛡️ **Administrator Workspace** – Role-protected catalogue, screen, showtime, booking, payment, user, and audit-log management.
 - 🗄️ **Database Management** – MongoDB with replica-set support for transactional bookings.
 - 🐳 **Docker Support** – Run the complete application using Docker Compose.
 
@@ -156,6 +157,45 @@ Invoke-RestMethod http://localhost:9000/healthz
 | Frontend | http://localhost:8080 |
 | Backend API | http://localhost:9000 |
 | Backend Health | http://localhost:9000/healthz |
+
+### 5. Grant Administrator Access
+
+1. Sign in through the normal email OTP flow and finish account activation for the account that should administer the platform.
+2. Run the promotion command from the repository root, pointing it at that exact email:
+
+```powershell
+$env:ADMIN_EMAIL = "admin@example.com"
+npm --prefix apps\backend run admin:promote
+Remove-Item Env:\ADMIN_EMAIL
+```
+
+The script only promotes an existing, activated account in the configured MongoDB database. It does not create a user, accept a password, or expose an administrator signup endpoint. Visit `/admin` and sign in with that account. The backend checks the user role from MongoDB on every protected request; frontend route guards are only an additional UX layer.
+
+For production, first deploy the backend code and confirm the intended Render service is connected to the correct production database. Then run the compiled script from a controlled Render shell with `ADMIN_EMAIL` set for that one invocation:
+
+```sh
+ADMIN_EMAIL=admin@example.com node dist/scripts/promote-admin.js
+```
+
+Do not run the command against production until you have confirmed the target database and intended account. Remove the temporary environment variable after the command. Do not put `ADMIN_EMAIL` in Vercel variables.
+
+### Admin Workspace
+
+After deploying the updated frontend and backend, open `/admin` on your BookMyScreen site and sign in with the promoted account.
+
+| Section | Available operations |
+|---|---|
+| Overview | View database-backed catalogue, customer, booking, and captured-payment totals and trends. |
+| Movies | Add, edit, search, and archive movies. A movie with scheduled shows cannot be archived. |
+| Theatres | Add, edit, search, and deactivate theatres when they have no upcoming shows. |
+| Screens | Configure a theatre's seat rows, seat categories, and capacity. |
+| Showtimes | Schedule, edit, cancel, reschedule, and delete shows. Scheduling checks the selected screen for overlaps and a 20-minute changeover; shows referenced by bookings cannot be edited, cancelled, or deleted. |
+| Bookings | Search and review booking records and their screening details. |
+| Payments | Review captured payments attached to confirmed bookings. This is not a failed-payment or refund ledger. |
+| Customers | Search accounts and suspend or restore standard customer access. Administrator accounts cannot be suspended from this page. |
+| Audit log | Review successful administrator write actions, including actor, route, and timestamp. |
+
+The backend enforces administrator authorization on every `/api/v1/admin` request; hiding or changing frontend routes does not grant access. Writes also require the existing CSRF protection. Coupons, reviews, notifications, editable platform settings, failed-payment history, and refunds are not implemented because the application does not currently have the necessary models or integrations; their dashboard sections report this rather than displaying sample data.
 
 ---
 
@@ -299,6 +339,10 @@ After deployment, update `FRONTEND_URL` in Render with the exact Vercel frontend
 
 The frontend requests a CSRF token from the backend when it starts and includes it with protected requests. Keep the frontend origin listed in Render's `FRONTEND_URL`; do not use a wildcard.
 
+Administrator endpoints are mounted under `/api/v1/admin` and require both the existing authenticated HttpOnly-cookie session and a database user with `role: "admin"`. All administrator writes require CSRF validation and successful changes are recorded in the administrator audit log. Movies and theatres can be activated or archived; screens configure seat rows; showtimes are checked for overlapping intervals on the same configured screen with a 20-minute changeover buffer. Showtimes with bookings cannot be edited or deleted.
+
+The dashboard's payment totals and payment list use verified, captured bookings only. The current payment integration does not retain failed payment attempts or process/record refunds. Coupons, reviews, notifications, and editable platform settings do not have backend models or integrations yet, so those sections explicitly remain unavailable rather than showing mock data.
+
 Movie API endpoints are:
 
 - `GET /api/v1/movies` — list movies; accepts optional `?search=<title fragment>`.
@@ -325,7 +369,7 @@ npm run lint
 npm run build
 ```
 
-`npm test` builds the backend and runs focused Node.js tests for Redis URL normalization, movie search validation and matching, seat pricing, location-filter escaping, and CSRF enforcement.
+`npm test` builds the backend and runs focused Node.js tests for Redis URL normalization, movie search validation and matching, screen/showtime validation and overlap handling, administrator authorization, suspended-account login, seat pricing, location-filter escaping, and CSRF enforcement.
 
 Before considering the deployment ready, verify:
 

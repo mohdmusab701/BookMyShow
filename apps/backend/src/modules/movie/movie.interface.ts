@@ -13,4 +13,5 @@ export interface IMovie {
     rating: number;
     votes: number;
     format?: string[];
+    status?: "ACTIVE" | "INACTIVE";
 }

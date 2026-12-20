@@ -21,6 +21,7 @@ test("movie search trims input and matches title fragments case-insensitively", 
     const { search } = MovieSearchSchema.parse({ search: "  F1.*  " });
     await getAllMovies(search);
     assert.deepEqual(filter, {
+      status: { $ne: "INACTIVE" },
       title: { $regex: "F1\\.\\*", $options: "i" },
     });
   } finally {

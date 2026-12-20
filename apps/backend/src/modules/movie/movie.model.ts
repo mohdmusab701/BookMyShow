@@ -13,6 +13,7 @@ const movieSchema = new mongoose.Schema<IMovie>({
   rating: { type: Number, required: true },
   votes: { type: Number, required: true },
   format: { type: [String], default: ["2D"] },
+  status: { type: String, enum: ["ACTIVE", "INACTIVE"], default: "ACTIVE" },
 }, { timestamps: true });
 
 movieSchema.index({ releaseDate: -1 });

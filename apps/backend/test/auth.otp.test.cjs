@@ -232,6 +232,47 @@ test("rejects incorrect and expired OTPs before user lookup", async () => {
   }
 });
 
+test("does not issue session tokens to suspended users", async () => {
+  const originalEval = redis.eval;
+  const originalGetUserByEmail = userService.getUserByEmail;
+  const originalGenerateToken = tokenService.generateToken;
+  redis.eval = async () => 1;
+  userService.getUserByEmail = async () => ({
+    _id: "suspended-user",
+    email: "person@example.com",
+    status: "SUSPENDED",
+  });
+  tokenService.generateToken = () => {
+    throw new Error("Suspended users must not receive tokens");
+  };
+
+  try {
+    const email = "person@example.com";
+    const otp = "4321";
+    const expires = Date.now() + 60_000;
+    const hash = otpService.hashOTP(`${email}.${otp}.${expires}`);
+    let receivedError;
+    await authController.verifyOTP(
+      {
+        body: { email, otp, hash: `${hash}.${expires}` },
+        cookies: {},
+        ip: "127.0.0.1",
+      },
+      makeResponse(),
+      (error) => {
+        receivedError = error;
+      },
+    );
+
+    assert.equal(receivedError.status, 403);
+    assert.equal(receivedError.message, "This account has been suspended");
+  } finally {
+    redis.eval = originalEval;
+    userService.getUserByEmail = originalGetUserByEmail;
+    tokenService.generateToken = originalGenerateToken;
+  }
+});
+
 test("preserves successful login cookies, CSRF, and logout behavior", async () => {
   const originalEval = redis.eval;
   const originalGetUserByEmail = userService.getUserByEmail;

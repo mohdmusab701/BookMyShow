@@ -6,4 +6,5 @@ export interface IThreater {
     logo: string;
     city: string;
     state: string;
+    status?: "ACTIVE" | "INACTIVE";
 }

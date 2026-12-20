@@ -4,6 +4,8 @@ export interface IShow {
     _id? : string;
     movie: Types.ObjectId;
     theater: Types.ObjectId;
+    screen?: Types.ObjectId;
+    status?: "SCHEDULED" | "CANCELLED";
     location: string;
     format: "2D" | "3D" | "IMAX" | "PVR PXL";
     audioType? : string;

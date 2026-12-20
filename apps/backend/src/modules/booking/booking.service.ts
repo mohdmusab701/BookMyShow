@@ -6,7 +6,7 @@ import { config } from "../../config/config";
 import BookingModel from "./booking.model";
 import { IBookingRequest } from "./booking.interface";
 import { ShowModel } from "../show/show.model";
-import { calculateBookingFee, updateSeatStatus } from "../show/show.service";
+import { calculateBookingFee, getShowById, updateSeatStatus } from "../show/show.service";
 import createHttpError from "http-errors";
 import redis from "../../config/redis";
 
@@ -39,10 +39,14 @@ export const createBooking = async (bookingData: IBookingRequest, userId: string
     throw createHttpError(409, "This payment has already been used for another booking");
   }
 
-  const show = await ShowModel.findById(showId);
+  const show = await ShowModel.findOne({
+    _id: showId,
+    status: { $ne: "CANCELLED" },
+  });
   if (!show) {
     throw createHttpError(404, "Show not found");
   }
+  await getShowById(showId);
 
   const bookingFee = calculateBookingFee(show, seats);
   const lockOwners = await Promise.all(

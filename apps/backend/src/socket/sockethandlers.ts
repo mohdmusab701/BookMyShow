@@ -1,7 +1,7 @@
 import { Socket, Server } from "socket.io";
 import redis from "../config/redis";
 import { ShowModel } from "../modules/show/show.model";
-import { calculateBookingFee } from "../modules/show/show.service";
+import { calculateBookingFee, getShowById } from "../modules/show/show.service";
 
 const SHOW_ID_PATTERN = /^[a-f\d]{24}$/i;
 const SEAT_ID_PATTERN = /^[A-Z][1-9]\d{0,1}$/;
@@ -57,12 +57,16 @@ export const registerSocketHandlers = (socket: Socket, io: Server) => {
     }
 
     try {
-      const showExists = await ShowModel.exists({ _id: showId });
+      const showExists = await ShowModel.exists({
+        _id: showId,
+        status: { $ne: "CANCELLED" },
+      });
       if (!showExists) {
         socket.emit("seat-lock-error", { message: "Show not found" });
         respond({ success: false, message: "Show not found" });
         return;
       }
+      await getShowById(showId);
 
       const previousShowId = socket.data.showId;
       if (previousShowId && previousShowId !== showId) {
@@ -125,10 +129,11 @@ export const registerSocketHandlers = (socket: Socket, io: Server) => {
 
     try {
       const show = await ShowModel.findById(showId);
-      if (!show) {
+      if (!show || show.status === "CANCELLED") {
         respond({ success: false, message: "Show not found" });
         return;
       }
+      await getShowById(showId);
       calculateBookingFee(show, seatIds);
 
       const result = await redis.eval(

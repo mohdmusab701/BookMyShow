@@ -53,6 +53,36 @@ export const verifyPaymentRazorpay = (data) => axiosWrapper.post("/payment/verif
 export const bookShow = (data) => axiosWrapper.post("/book", data);
 export const getUserBookings = () => axiosWrapper.get("/book");
 
+// Administrator APIs
+export const getAdminOverview = (params) => axiosWrapper.get("/admin/overview", { params });
+export const getAdminMovies = (params) => axiosWrapper.get("/admin/movies", { params });
+export const createAdminMovie = (data) => axiosWrapper.post("/admin/movies", data);
+export const updateAdminMovie = (id, data) => axiosWrapper.patch(`/admin/movies/${id}`, data);
+export const setAdminMovieStatus = (id, status) =>
+  axiosWrapper.patch(`/admin/movies/${id}/status`, { status });
+export const getAdminTheaters = (params) => axiosWrapper.get("/admin/theaters", { params });
+export const createAdminTheater = (data) => axiosWrapper.post("/admin/theaters", data);
+export const updateAdminTheater = (id, data) => axiosWrapper.patch(`/admin/theaters/${id}`, data);
+export const setAdminTheaterStatus = (id, status) =>
+  axiosWrapper.patch(`/admin/theaters/${id}/status`, { status });
+export const getAdminScreens = (params) => axiosWrapper.get("/admin/screens", { params });
+export const createAdminScreen = (data) => axiosWrapper.post("/admin/screens", data);
+export const updateAdminScreen = (id, data) => axiosWrapper.patch(`/admin/screens/${id}`, data);
+export const setAdminScreenStatus = (id, status) =>
+  axiosWrapper.patch(`/admin/screens/${id}/status`, { status });
+export const getAdminShows = (params) => axiosWrapper.get("/admin/shows", { params });
+export const createAdminShow = (data) => axiosWrapper.post("/admin/shows", data);
+export const updateAdminShow = (id, data) => axiosWrapper.patch(`/admin/shows/${id}`, data);
+export const setAdminShowStatus = (id, status) =>
+  axiosWrapper.patch(`/admin/shows/${id}/status`, { status });
+export const deleteAdminShow = (id) => axiosWrapper.delete(`/admin/shows/${id}`);
+export const getAdminBookings = (params) => axiosWrapper.get("/admin/bookings", { params });
+export const getAdminPayments = (params) => axiosWrapper.get("/admin/payments", { params });
+export const getAdminUsers = (params) => axiosWrapper.get("/admin/users", { params });
+export const setAdminUserStatus = (id, status) =>
+  axiosWrapper.patch(`/admin/users/${id}/status`, { status });
+export const getAdminAuditLogs = (params) => axiosWrapper.get("/admin/audit-logs", { params });
+
 // Interceptor
 
 axiosWrapper.interceptors.response.use(

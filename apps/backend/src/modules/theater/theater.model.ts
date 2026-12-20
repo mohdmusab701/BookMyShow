@@ -8,6 +8,7 @@ const theaterSchema = new mongoose.Schema<IThreater>({
     logo: { type: String, required: true },
     city: { type: String, required: true },
     state: { type: String, required: true },
+    status: { type: String, enum: ["ACTIVE", "INACTIVE"], default: "ACTIVE" },
 }, { timestamps: true });
 
 theaterSchema.index({ state: 1, city: 1 });

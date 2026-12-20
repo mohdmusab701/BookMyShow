@@ -3,8 +3,7 @@ import { IPayementData, IVerifyPayment } from "./payment.interface";
 import { config } from "../../config/config";
 import * as crypto from "crypto";
 import { Types } from "mongoose";
-import { ShowModel } from "../show/show.model";
-import { calculateBookingFee } from "../show/show.service";
+import { calculateBookingFee, getShowById } from "../show/show.service";
 import createHttpError from "http-errors";
 import redis from "../../config/redis";
 
@@ -14,7 +13,7 @@ export const createOrder = async (paymentData: IPayementData, userId: string) =>
         throw createHttpError(400, "Invalid show");
     }
     
-    const show = await ShowModel.findById(paymentData.showId);
+    const show = await getShowById(paymentData.showId);
     if (!show) {
         throw createHttpError(404, "Show not found");
     }

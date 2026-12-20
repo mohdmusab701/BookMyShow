@@ -105,6 +105,10 @@ export const verifyOTP = async (req: Request, res: Response, next: NextFunction)
         return next(error);
     }
 
+    if (user.status === "SUSPENDED") {
+        return next(new createHttpError.Forbidden("This account has been suspended"));
+    }
+
     // 3. Generate JWT;
     const { accessToken, refreshToken } = TokenService.generateToken(
         { _id: user._id, email: user.email }

@@ -5,6 +5,7 @@ export interface IUser {
   name: string;
   phone?: number;
   role: 'admin' | 'user';
+  status?: 'ACTIVE' | 'SUSPENDED';
   activateUser? : boolean;
   createdAt: Date;
   updatedAt: Date;

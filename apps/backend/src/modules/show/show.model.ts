@@ -31,6 +31,12 @@ const seatRowSchema = new Schema(
 const showSchema = new Schema<IShow>({
     movie: { type: Schema.Types.ObjectId, ref: "Movie", required: true },
     theater: { type: Schema.Types.ObjectId, ref: "Theater", required: true },
+    screen: { type: Schema.Types.ObjectId, ref: "Screen" },
+    status: {
+        type: String,
+        enum: ["SCHEDULED", "CANCELLED"],
+        default: "SCHEDULED",
+    },
     location: { type: String, required: true },
     format : {
         type: String,
@@ -46,5 +52,12 @@ const showSchema = new Schema<IShow>({
 
 showSchema.index({ movie: 1, location: 1, date: 1, startTime: 1 });
 showSchema.index({ theater: 1, date: 1 });
+showSchema.index(
+    { theater: 1, screen: 1, date: 1, startTime: 1 },
+    {
+        unique: true,
+        partialFilterExpression: { screen: { $exists: true }, status: "SCHEDULED" },
+    },
+);
 
 export const ShowModel = mongoose.model<IShow>("Show", showSchema);

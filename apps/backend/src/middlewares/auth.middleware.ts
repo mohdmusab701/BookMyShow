@@ -39,6 +39,9 @@ export const isVerifiedUser = async (req: Request, res: Response, next: NextFunc
         if (!user) {
             return next(createHttpError(401, "User not found"));
         }
+        if (user.status === "SUSPENDED") {
+            return next(createHttpError(403, "This account has been suspended"));
+        }
 
         req.user = user;
         next();

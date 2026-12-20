@@ -6,6 +6,7 @@ const userSchema = new Schema<IUser>({
     name: { type: String },
     email: { type: String, required: true, unique: true },
     role: { type: String, enum: ['admin', 'user'], default: 'user' },
+    status: { type: String, enum: ['ACTIVE', 'SUSPENDED'], default: 'ACTIVE' },
     phone: { type: Number },
     activateUser: { type: Boolean, default: false },
 }, {
