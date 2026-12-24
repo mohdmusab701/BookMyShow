@@ -323,7 +323,7 @@ const AdminEntityPage = ({ type }) => {
           ? "Select theatre first"
           : getOptionsPlaceholder(screenOptionsQuery, "screens"),
       }),
-      field("date", "Show date", { inputType: "date" }),
+      field("date", "Show date", { inputType: "date", min: "2026-12-26" }),
       field("startTime", "Start time (e.g. 10:30 AM)"),
       field("format", "Format", { select: ["2D", "3D", "IMAX", "PVR PXL"].map((item) => ({ value: item, label: item })) }),
       field("audioType", "Audio type"),
