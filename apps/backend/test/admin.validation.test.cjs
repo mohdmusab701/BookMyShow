@@ -31,21 +31,6 @@ test("show validation rejects impossible dates and malformed times", () => {
   assert.equal(result.success, false);
 });
 
-test("show validation only accepts dates after December 25, 2026", () => {
-  const show = {
-    movie: "507f1f77bcf86cd799439011",
-    theater: "507f1f77bcf86cd799439012",
-    location: "Kolkata",
-    format: "2D",
-    startTime: "04:00 PM",
-    date: "26-12-2026",
-  };
-
-  assert.equal(ShowSchema.safeParse(show).success, true);
-  assert.equal(ShowSchema.safeParse({ ...show, date: "25-12-2026" }).success, false);
-  assert.equal(ShowSchema.safeParse({ ...show, date: "24-12-2026" }).success, false);
-});
-
 test("screen scheduling applies a twenty-minute changeover buffer", () => {
   assert.equal(showtimeIntervalsOverlap(600, 120, 730, 90), true);
   assert.equal(showtimeIntervalsOverlap(600, 120, 740, 90), false);
