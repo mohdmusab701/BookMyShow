@@ -35,6 +35,12 @@ const pageResult = <T>(items: T[], total: number, page: number, limit: number) =
 const searchRegex = (search?: string) =>
   search ? new RegExp(escapeRegExp(search.trim()), "i") : undefined;
 
+export const getEntityStatusFilter = (status?: string): Record<string, unknown> => {
+  if (status === "ACTIVE") return { status: { $ne: "INACTIVE" } };
+  if (status === "INACTIVE") return { status: "INACTIVE" };
+  return {};
+};
+
 const hasUpcomingShows = async (filter: { movie?: string; theater?: string }) => {
   const shows = await ShowModel.find({
     ...filter,
@@ -213,7 +219,7 @@ export const listMovies = async (query: AdminPageQuery) => {
   const filter: Record<string, unknown> = {};
   const regex = searchRegex(query.search);
   if (regex) filter.title = regex;
-  if (query.status === "ACTIVE" || query.status === "INACTIVE") filter.status = query.status;
+  Object.assign(filter, getEntityStatusFilter(query.status));
   const [items, total] = await Promise.all([
     MovieModel.find(filter).sort({ updatedAt: -1 }).skip((query.page - 1) * query.limit).limit(query.limit).lean(),
     MovieModel.countDocuments(filter),
@@ -256,7 +262,7 @@ export const listTheaters = async (query: AdminPageQuery) => {
   const regex = searchRegex(query.search);
   const filter: Record<string, unknown> = {};
   if (regex) filter.$or = [{ name: regex }, { city: regex }, { state: regex }, { location: regex }];
-  if (query.status === "ACTIVE" || query.status === "INACTIVE") filter.status = query.status;
+  Object.assign(filter, getEntityStatusFilter(query.status));
   const [items, total] = await Promise.all([
     TheaterModel.find(filter).sort({ updatedAt: -1 }).skip((query.page - 1) * query.limit).limit(query.limit).lean(),
     TheaterModel.countDocuments(filter),
@@ -306,7 +312,7 @@ export const listScreens = async (query: AdminPageQuery) => {
   } else if (query.theaterId) {
     throw createHttpError(400, "Invalid theatre");
   }
-  if (query.status === "ACTIVE" || query.status === "INACTIVE") filter.status = query.status;
+  Object.assign(filter, getEntityStatusFilter(query.status));
   const [items, total] = await Promise.all([
     ScreenModel.find(filter)
       .populate("theater", "name city state")

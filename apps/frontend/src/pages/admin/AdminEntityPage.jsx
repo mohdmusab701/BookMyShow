@@ -110,7 +110,7 @@ const AdminEntityPage = ({ type }) => {
     queryFn: async () => (await getAdminScreens({
       page: 1, limit: 100, status: "ACTIVE", theaterId: form.theater || undefined,
     })).data.items,
-    enabled: type === "shows",
+    enabled: type === "shows" && Boolean(form.theater),
   });
 
   const saveMutation = useMutation({
@@ -236,11 +236,12 @@ const AdminEntityPage = ({ type }) => {
       {options.select ? (
         <select
           required={options.required !== false}
+          disabled={options.disabled}
           value={form[name] ?? ""}
           onChange={(event) => setForm((current) => ({ ...current, [name]: event.target.value, ...(name === "theater" && type === "shows" ? { screenId: "" } : {}) }))}
           className="h-11 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm"
         >
-          <option value="">Select {label.toLowerCase()}</option>
+          <option value="">{options.placeholder || `Select ${label.toLowerCase()}`}</option>
           {options.select.map((option) => (
             <option key={option.value} value={option.value}>{option.label}</option>
           ))}
@@ -271,6 +272,12 @@ const AdminEntityPage = ({ type }) => {
   );
 
   const formFields = (() => {
+    const getOptionsPlaceholder = (query, label) => {
+      if (query.isLoading) return `Loading ${label}...`;
+      if (query.isError) return `Could not load ${label}`;
+      if (!query.data?.length) return `No active ${label} available`;
+      return `Select ${label}`;
+    };
     if (type === "movies") return [
       field("title", "Title"),
       field("duration", "Duration (e.g. 2h 15m)"),
@@ -292,15 +299,30 @@ const AdminEntityPage = ({ type }) => {
       field("logo", "Logo URL", { wide: true }),
     ];
     if (type === "screens") return [
-      field("theater", "Theatre", { select: (theaterOptionsQuery.data || []).map((item) => ({ value: item._id, label: `${item.name} · ${item.city}` })) }),
+      field("theater", "Theatre", {
+        select: (theaterOptionsQuery.data || []).map((item) => ({ value: item._id, label: `${item.name} · ${item.city}` })),
+        placeholder: getOptionsPlaceholder(theaterOptionsQuery, "theatres"),
+      }),
       field("name", "Screen name"),
       field("rows", "Seat rows", { wide: true, multiline: true, rows: 5, placeholder: "A, NORMAL, 20\nB, EXECUTIVE, 20\nC, PREMIUM, 10" }),
       <p key="rows-help" className="text-xs leading-5 text-gray-500 sm:col-span-2">One row per line: row label, seat category (NORMAL, EXECUTIVE, PREMIUM), seat count.</p>,
     ];
     return [
-      field("movie", "Movie", { select: (movieOptionsQuery.data || []).map((item) => ({ value: item._id, label: item.title })) }),
-      field("theater", "Theatre", { select: (theaterOptionsQuery.data || []).map((item) => ({ value: item._id, label: `${item.name} · ${item.city}` })) }),
-      field("screenId", "Screen", { select: (screenOptionsQuery.data || []).map((item) => ({ value: item._id, label: item.name })) }),
+      field("movie", "Movie", {
+        select: (movieOptionsQuery.data || []).map((item) => ({ value: item._id, label: item.title })),
+        placeholder: getOptionsPlaceholder(movieOptionsQuery, "movies"),
+      }),
+      field("theater", "Theatre", {
+        select: (theaterOptionsQuery.data || []).map((item) => ({ value: item._id, label: `${item.name} · ${item.city}` })),
+        placeholder: getOptionsPlaceholder(theaterOptionsQuery, "theatres"),
+      }),
+      field("screenId", "Screen", {
+        select: (screenOptionsQuery.data || []).map((item) => ({ value: item._id, label: item.name })),
+        disabled: !form.theater || screenOptionsQuery.isLoading,
+        placeholder: !form.theater
+          ? "Select theatre first"
+          : getOptionsPlaceholder(screenOptionsQuery, "screens"),
+      }),
       field("date", "Show date", { inputType: "date" }),
       field("startTime", "Start time (e.g. 10:30 AM)"),
       field("format", "Format", { select: ["2D", "3D", "IMAX", "PVR PXL"].map((item) => ({ value: item, label: item })) }),
