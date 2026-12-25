@@ -418,18 +418,17 @@ export const updateScreenStatus = async (screenId: string, status: "ACTIVE" | "I
 export const getShowsByMovieDateLocation = async (
   movieId: string,
   date: string,
-  location: string
+  state: string
 ) => {
   if (!Types.ObjectId.isValid(movieId)) {
     throw createHttpError(400, "Invalid movie");
   }
-  if (!location.trim()) {
-    throw createHttpError(400, "Location is required");
+  if (!state.trim()) {
+    throw createHttpError(400, "State is required");
   }
 
   const query: any = {
     movie: new Types.ObjectId(movieId),
-    location: { $regex: new RegExp(escapeRegExp(location), "i") },
     status: { $ne: "CANCELLED" },
   };
 
@@ -439,7 +438,10 @@ export const getShowsByMovieDateLocation = async (
 
   const [movie, activeTheaters] = await Promise.all([
     MovieModel.findOne({ _id: movieId, status: { $ne: "INACTIVE" } }),
-    TheaterModel.find({ status: { $ne: "INACTIVE" } }).select("_id"),
+    TheaterModel.find({
+      state: { $regex: new RegExp(escapeRegExp(state.trim()), "i") },
+      status: { $ne: "INACTIVE" },
+    }).select("_id"),
   ]);
   if (!movie) throw createHttpError(404, "Movie not found");
   query.theater = { $in: activeTheaters.map((theater) => theater._id) };
